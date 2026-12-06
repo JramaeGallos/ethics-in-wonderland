@@ -138,3 +138,145 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 img, svg, video, iframe { max-width: 100%; }
+
+/* ==========================================================================
+   Page shell (P1.3, P1.4, P1.5). Mobile first: 16px gutter, 48px from 768px.
+   ========================================================================== */
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 10;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+.site-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand toggle"
+    "nav   nav";
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+  /* Lines the header up with the centred .page column on wide screens. */
+  padding: 12px max(var(--gutter), (100% - var(--max-width)) / 2 + var(--gutter));
+  border-bottom: 2px solid var(--ink);
+}
+
+.site-header__brand {
+  grid-area: brand;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+.theme-toggle {
+  grid-area: toggle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+}
+.theme-toggle:hover { border-color: var(--ink); }
+
+.site-nav { grid-area: nav; }
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--ink);
+  text-decoration: none;
+}
+.site-nav__link[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.page {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 24px var(--gutter) 40px;
+}
+.page:focus { outline: none; }
+
+/* D12 banner */
+.disclaimer {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  background: var(--notice);
+  color: var(--notice-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.site-footer {
+  border-top: 1px solid var(--rule);
+}
+.site-footer__inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 18px var(--gutter) 28px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.site-footer__group { margin-bottom: 8px; }
+.site-footer__group strong { color: var(--ink); }
+.site-footer__note { margin: 0; font-size: 13px; }
+
+/* Long words (e.g. in the nav) never force a horizontal scroll. */
+body { overflow-wrap: break-word; }
+
+@media (min-width: 768px) {
+  :root { --gutter: 48px; }
+  .site-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand nav toggle";
+    column-gap: 32px;
+    padding-block: 16px;
+  }
+  .site-header__brand { font-size: 20px; max-width: 22ch; }
+  .site-nav__list { justify-content: flex-end; gap: 0 22px; }
+  .page { padding-top: 40px; padding-bottom: 56px; }
+}
+
+/* ==========================================================================
+   Pending placeholder (P1.6). Built by Sim.ui.pending(ref) in js/ui/layout.js.
+   ========================================================================== */
+.pending {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px dashed var(--notice-ink);
+  background: var(--notice);
+  color: var(--notice-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
