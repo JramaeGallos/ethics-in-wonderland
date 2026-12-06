@@ -26,6 +26,33 @@
     members: pending('README D11'),
 
     home: {
+      // Page wording for Home (P6). Headings follow Proposal §7; the button and
+      // the Decide / Calculate / Reflect strip are Design 3's, adjusted to the
+      // spec (8 decisions, 7 indicators, snapshot and applicant comparison).
+      labels: {
+        openSimulator: 'Open the simulator',
+        membersLabel: 'Members',
+        videoTitle: 'Video',
+        scenarioTitle: 'Scenario overview',
+        whyTitle: 'Why it matters',
+        stakeholdersTitle: 'Who is affected (stakeholders)',
+        howToUseTitle: 'How to use this site',
+        factsTitle: 'Facts used above, and where they come from',
+        verifyFlag: 'Still to verify'
+      },
+      strip: [
+        { numeral: 'I.', title: 'Decide', text: 'Pick an applicant and set eight screening decisions.' },
+        {
+          numeral: 'II.',
+          title: 'Calculate',
+          text: 'Visible rules turn your settings into seven indicator scores and a screening result.'
+        },
+        {
+          numeral: 'III.',
+          title: 'Reflect',
+          text: 'Save a snapshot, change settings and compare, or compare the three applicants. No option wins on every measure.'
+        }
+      ],
       scenario: [
         'Every school year, the Department of Education (DepEd) has to fill thousands of Teacher I ' +
           'positions. In 2026, the national budget created 32,916 new Teacher I positions, on top of ' +

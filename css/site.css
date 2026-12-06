@@ -589,3 +589,78 @@ body { overflow-wrap: break-word; }
 
 .profiles, .pending-list { padding-left: 20px; }
 .profiles li, .pending-list li { margin-bottom: 8px; }
+
+/* ==========================================================================
+   Home (P6)
+   ========================================================================== */
+.home h1 { margin: 0; line-height: 1.08; }
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px 48px;
+}
+.hero__text { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.hero__text p { margin: 0; }
+.hero__group { font-size: 17px; }
+.hero__members { color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hero__label { font-weight: 600; color: var(--ink); }
+.hero__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 28px;
+  font-size: 16px;
+  text-decoration: none;
+}
+.hero__cta:hover { opacity: 0.85; }
+.hero__cta:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.hero__media { flex: 1 1 440px; min-width: 0; }
+
+/* P6.3: 16:9 box; the iframe fills it once the link is filled in. */
+/* Fixed dark colours in both themes, like a video player. */
+.video { position: relative; aspect-ratio: 16 / 9; background: #2B2118; color: #FAF6EE; border: 1px solid var(--rule); }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video--placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.strip {
+  list-style: none;
+  margin: 48px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 2px solid var(--ink);
+}
+.strip__step {
+  flex: 1 1 260px;
+  padding: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.strip__numeral { font-family: var(--font-head); font-size: 32px; line-height: 1.1; color: var(--accent); }
+.strip__text { color: var(--muted); line-height: 1.5; }
+
+.home__section { margin-top: 48px; max-width: 860px; }
+.home__section p, .home__section li { max-width: 72ch; line-height: 1.7; }
+.home__list { padding-left: 22px; }
+.home__list li { margin-bottom: 8px; }
+.facts li { overflow-wrap: anywhere; }
+
+.flag {
+  display: inline-block;
+  padding: 0 8px;
+  background: var(--notice);
+  color: var(--notice-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
