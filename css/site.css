@@ -39,3 +39,102 @@
   src: url('../fonts/inter-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* ==========================================================================
+   Design tokens (P1.1). Light colours are Design 3's. The dark set keeps the
+   same roles. Every text pair below meets WCAG AA (4.5:1) on --bg and
+   --surface in both themes; see the P1.1 log line in DEVELOPMENT.md.
+   Avoid --accent text on --notice: it is 4.19:1 in light mode.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --bg: #FAF6EE;          /* cream */
+  --surface: #FFFFFF;     /* cards and inputs */
+  --ink: #2B2118;         /* body text, rules, dark buttons */
+  --muted: #5A4A3B;       /* secondary text */
+  --accent: #B4492D;      /* rust: links, current nav item, numerals */
+  --rule: #D9CDBA;        /* hairlines and borders */
+  --notice: #F2E3B8;      /* disclaimer and pending boxes */
+  --notice-ink: #4A3000;  /* text on --notice */
+  --good: #2F6B4F;        /* green: positive scores */
+  --bad: #7A2412;         /* dark red: negative scores */
+  --on-ink: #FAF6EE;      /* text on an --ink background */
+
+  --font-head: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --gutter: 16px;
+  --max-width: 1200px;
+  --tap: 44px;            /* minimum tap target (P1.5) */
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1A1410;
+  --surface: #241C16;
+  --ink: #F3EBDF;
+  --muted: #C8B8A3;
+  --accent: #E8896A;
+  --rule: #4A3D31;
+  --notice: #3B2F14;
+  --notice-ink: #F2E3B8;
+  --good: #7DC4A0;
+  --bad: #F0A592;
+  --on-ink: #1A1410;
+}
+
+/* Device setting, used until the visitor picks a theme (D13). Keep this block
+   identical to the [data-theme="dark"] block above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1A1410;
+    --surface: #241C16;
+    --ink: #F3EBDF;
+    --muted: #C8B8A3;
+    --accent: #E8896A;
+    --rule: #4A3D31;
+    --notice: #3B2F14;
+    --notice-ink: #F2E3B8;
+    --good: #7DC4A0;
+    --bad: #F0A592;
+    --on-ink: #1A1410;
+  }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-head);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+h1 { font-size: clamp(30px, 6vw, 50px); }
+h2 { font-size: clamp(24px, 4vw, 30px); }
+h3 { font-size: 20px; font-weight: 600; }
+
+p { margin: 0 0 1em; }
+
+a { color: var(--accent); }
+a:hover { opacity: 0.8; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+img, svg, video, iframe { max-width: 100%; }
