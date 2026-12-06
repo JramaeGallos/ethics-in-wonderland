@@ -370,6 +370,14 @@
     }
   ];
 
+  // Per-rule notes for How the Model Works (P5.4), still to be written
+  // (DEVELOPMENT.md P10.8). Replace a pending value with text to fill it.
+  interactions.forEach(function (x) {
+    if (!x.weight) x.weight = { status: 'pending', ref: 'how the weight was set (P10.8)' };
+    if (!x.concepts) x.concepts = { status: 'pending', ref: 'course concepts (P10.8)' };
+    if (!x.assumption) x.assumption = { status: 'pending', ref: 'rule-specific assumption (P10.8)' };
+  });
+
   root.Sim = root.Sim || {};
   root.Sim.data = root.Sim.data || {};
   root.Sim.data.interactions = interactions;

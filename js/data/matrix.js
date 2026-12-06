@@ -51,6 +51,21 @@
     }
   };
 
+  /* Notes for the rule explorer on How the Model Works (P5.3). Not yet
+   * written (DEVELOPMENT.md P10.8). `defaults` applies to every cell; to fill
+   * one cell, add e.g. byCell['strictness/strict/fairness'] = { weight: '…',
+   * concepts: '…', assumption: '…' }. Kept as a non-enumerable property so
+   * the engine and tests see only the variables. */
+  var notes = {
+    defaults: {
+      weight: { status: 'pending', ref: 'how the weight was set (P10.8)' },
+      concepts: { status: 'pending', ref: 'course concepts (P10.8)' },
+      assumption: { status: 'pending', ref: 'rule-specific assumption (P10.8)' }
+    },
+    byCell: {}
+  };
+  Object.defineProperty(matrix, 'notes', { value: notes, enumerable: false });
+
   root.Sim = root.Sim || {};
   root.Sim.data = root.Sim.data || {};
   root.Sim.data.matrix = matrix;

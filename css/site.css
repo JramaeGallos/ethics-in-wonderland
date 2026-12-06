@@ -502,3 +502,90 @@ body { overflow-wrap: break-word; }
 @media (min-width: 768px) {
   .card { padding: 20px; }
 }
+
+/* ==========================================================================
+   How the Model Works (P5)
+   ========================================================================== */
+.model > h1, .model__section > :not(.table-scroll) { max-width: 860px; }
+.model__section { margin-top: 48px; }
+.model__h2 { font-size: clamp(22px, 4vw, 26px); }
+.model__num { color: var(--accent); }
+.model__h3 { font-size: 18px; margin: 24px 0 8px; }
+.model p, .model li { max-width: 72ch; }
+
+.steps, .numbered { padding-left: 22px; }
+.steps li, .numbered li { margin-bottom: 8px; }
+
+.example { margin-top: 16px; }
+.example__title { font-size: 18px; margin-bottom: 4px; }
+.example__intro { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.example__all { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 0 0 4px; padding: 0; font-size: 14px; }
+
+.calc { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 12px; }
+.calc th { text-align: left; font-weight: 400; padding: 5px 12px 5px 0; }
+.calc td { text-align: right; font-weight: 700; padding: 5px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calc__zero th, .calc__zero td { color: var(--muted); font-weight: 400; }
+.calc__total th, .calc__total td { border-top: 2px solid var(--ink); font-weight: 700; padding-top: 8px; }
+
+.table-scroll { overflow-x: auto; margin-top: 12px; -webkit-overflow-scrolling: touch; }
+.table-scroll:focus-visible { outline-offset: 4px; }
+
+.matrix { border-collapse: collapse; min-width: 720px; width: 100%; font-size: 14px; }
+.matrix th, .matrix td { padding: 7px 8px; border-bottom: 1px solid var(--rule); }
+.matrix thead th { font-size: 12px; color: var(--muted); border-bottom: 2px solid var(--ink); text-align: center; vertical-align: bottom; }
+.matrix thead th:first-child { text-align: left; }
+.matrix tbody th { text-align: left; font-weight: 400; }
+.matrix td { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+.matrix__group th { padding-top: 14px; font-family: var(--font-head); font-weight: 600 !important; font-size: 15px; border-bottom: 1px solid var(--ink); }
+.matrix__pos { color: var(--good); }
+.matrix__neg { color: var(--accent); }
+.matrix__blank { color: var(--muted); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.tab {
+  min-height: var(--tap);
+  padding: 8px 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.tabpanel__title { font-size: 18px; margin-bottom: 4px; }
+.tabpanel__def { color: var(--muted); font-size: 14px; }
+.tabpanel__also { margin: 16px 0 4px; font-weight: 600; font-size: 14px; }
+.tabpanel__xs { padding-left: 20px; font-size: 14px; }
+.tabpanel__xs a { display: inline-block; padding: 10px 0; }
+.rules { list-style: none; margin: 0; padding: 0; }
+.rule { border-top: 1px solid var(--rule); padding: 12px 0; }
+.rule__if { margin: 0 0 4px; }
+.rule__kw { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+.rule__pos { color: var(--good); }
+.rule__neg { color: var(--accent); }
+.rule__because { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+
+.notes { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 13px; align-items: start; }
+.notes dt { font-weight: 600; }
+.notes dd { margin: 0; }
+@media (max-width: 480px) {
+  .notes { grid-template-columns: 1fr; gap: 2px; }
+  .notes dd { margin-bottom: 6px; }
+}
+
+.ix { border-top: 1px solid var(--ink); padding-top: 16px; margin-top: 20px; }
+.ix__title { font-size: 19px; margin-bottom: 8px; }
+.ix p { font-size: 15px; margin-bottom: 8px; }
+.ix__effect { color: var(--accent); }
+.ix__more { margin: 8px 0 12px; }
+.ix__more summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 15px; }
+.ix__more h4 { font-size: 15px; margin: 12px 0 4px; font-family: var(--font-body); font-weight: 600; }
+
+.outcomes { border-collapse: collapse; min-width: 760px; width: 100%; font-size: 14px; }
+.outcomes caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+.outcomes th, .outcomes td { padding: 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.outcomes thead th { border-bottom: 2px solid var(--ink); font-size: 12px; color: var(--muted); }
+.outcomes__num { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.profiles, .pending-list { padding-left: 20px; }
+.profiles li, .pending-list li { margin-bottom: 8px; }
