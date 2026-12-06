@@ -233,6 +233,59 @@
     aiUse: pending('AI-use declaration'),
     contributions: pending('Member contributions'),
 
+    // Page wording for References, AI Use, and Contributions (P7). Section
+    // headings follow the spec's Page 4 list; the intro lines are site wording.
+    referencesPage: {
+      referencesTitle: 'References',
+      referencesIntro: 'Credible sources supporting the ethical analysis and model design (APA 7th edition).',
+      bracketFlag: 'Still to complete',
+      aiUseTitle: 'Declaration of AI use',
+      aiUseIntro: 'Which AI tools we used, for what tasks, and how we verified their outputs.',
+      contributionsTitle: 'Who did what',
+      contributionsIntro: 'Each member and their specific contributions.',
+      columns: { member: 'Member', role: 'Role', contributions: 'Contributions' },
+      assignedLabel: 'Assigned:'
+    },
+
+    // Individual assignments (spec p. 2), as planned. First names as the spec
+    // gives them; full names are README D11. What each member actually did is
+    // `contributions` above (P10.3, P10.6).
+    team: [
+      {
+        member: 'Rachel',
+        role: 'Project Proposal & Research',
+        assigned: 'Draft project proposal; verify DepEd policies and gather credible references; prepare Home page content.'
+      },
+      {
+        member: 'Abi',
+        role: 'Screening Logic',
+        assigned:
+          'Translate the eight proposed decision variables into detailed rules, define how applicant profiles are ' +
+          'evaluated, and establish screening outcomes.'
+      },
+      {
+        member: 'Leiz',
+        role: 'Scoring & Dashboard',
+        assigned:
+          'Develop the scoring formulas and weights for the six consequence indicators; prepare the scoring matrix ' +
+          'and dashboard specifications.'
+      },
+      {
+        member: 'Lovelle',
+        role: 'Ethical Analysis & Documentation',
+        assigned:
+          'Develop the detailed calculations and explanations for the six proposed interactions; document ethical ' +
+          'justifications, assumptions, limitations, and AI use.'
+      },
+      {
+        member: 'Jramae',
+        role: 'Website Development & Integration',
+        assigned:
+          'Design and build the four pages, implement the simulator, integrate everyone\'s work, and deploy the ' +
+          'website through GitHub Pages.'
+      }
+    ],
+
     frameworks: {
       intro:
         'The project considers several ethical principles to help explain why AI-assisted recruitment ' +

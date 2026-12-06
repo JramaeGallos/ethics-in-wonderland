@@ -664,3 +664,29 @@ body { overflow-wrap: break-word; }
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   References, AI Use, and Contributions (P7)
+   ========================================================================== */
+.refs h1 { max-width: 860px; }
+.refs__section { margin-top: 48px; }
+.refs__section > :not(.table-scroll) { max-width: 860px; }
+.refs__intro { color: var(--muted); }
+.refs__list { padding-left: 26px; display: flex; flex-direction: column; gap: 12px; }
+.refs__list li { line-height: 1.6; overflow-wrap: anywhere; padding-left: 4px; }
+
+.contrib { border-collapse: collapse; width: 100%; border-top: 2px solid var(--ink); }
+.contrib th, .contrib td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.contrib thead th { font-size: 13px; color: var(--muted); }
+.contrib tbody th { width: 120px; }
+.contrib td:nth-child(2) { width: 45%; }
+.contrib__assigned { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.contrib__label { font-weight: 600; }
+/* Phones: one block per member instead of a sideways-scrolling table. */
+@media (max-width: 599px) {
+  .contrib thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .contrib tr, .contrib th, .contrib td { display: block; width: auto !important; }
+  .contrib tbody tr { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .contrib tbody th, .contrib td { padding: 0 0 8px; border: 0; }
+  .contrib tbody th { font-size: 17px; }
+}
