@@ -1,0 +1,17 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node (dev-only tests; no dependencies are installed)
+node_modules/
+npm-debug.log*
+
+# Local Claude settings
+.claude/settings.local.json
