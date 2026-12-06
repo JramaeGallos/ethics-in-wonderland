@@ -9,8 +9,33 @@
 </head>
 <body data-page="simulator">
   <main id="main" class="page" tabindex="-1">
-    <h1>Simulator</h1>
+    <div class="sim">
+      <section class="sim__memo" aria-labelledby="sim-title">
+        <h1 id="sim-title" class="sim__title">Memo: configure the screening system</h1>
+        <div id="sim-applicants"></div>
+        <div id="sim-decisions"></div>
+      </section>
+      <aside class="sim__side" aria-label="Results">
+        <div id="sim-result" class="card"></div>
+        <div id="sim-scorecard" class="card"></div>
+        <div id="sim-compare" class="card"></div>
+        <div id="sim-interactions" class="card"></div>
+      </aside>
+    </div>
+    <section id="sim-explanations" class="sim__explain" aria-labelledby="explain-title"></section>
+    <p id="sim-live" class="visually-hidden" aria-live="polite"></p>
+    <noscript><p>The simulator needs JavaScript to run.</p></noscript>
   </main>
+
+  <script src="js/data/indicators.js"></script>
+  <script src="js/data/variables.js"></script>
+  <script src="js/data/matrix.js"></script>
+  <script src="js/data/interactions.js"></script>
+  <script src="js/data/applicants.js"></script>
+  <script src="js/data/screening.js"></script>
+  <script src="js/data/explanations.js"></script>
+  <script src="js/engine.js"></script>
   <script src="js/ui/layout.js"></script>
+  <script src="js/ui/simulator.js"></script>
 </body>
 </html>

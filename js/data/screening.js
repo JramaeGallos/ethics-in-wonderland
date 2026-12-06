@@ -121,6 +121,19 @@
         'without penalizing the applicant.'
     },
 
+    // Text for each reason id computeScreening returns, using the §IV.C
+    // condition wording. 'flag' uses the flag's own label.
+    reasonText: {
+      'gate-failed': 'Fails a confirmed mandatory legal requirement',
+      'above-threshold': 'Scores at or above the configured proceed threshold',
+      'review-band': 'Applicant falls within the review band',
+      'review-band-no-reviewer': 'Applicant falls within the review band, and no reviewer is configured (Fully automated)',
+      'below-band': 'Applicant falls below the review band after full assessment',
+      'accommodation': 'An accommodation request is raised',
+      'safeguard': 'An interaction safeguard requires human intervention',
+      'review-all': 'Review all applications is selected'
+    },
+
     reviewBandNotices: {
       A: 'Experience weighting drove the lower score.'
     },

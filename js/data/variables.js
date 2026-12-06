@@ -4,6 +4,9 @@
  * The first option of each variable is the simulator's default (README D7).
  * The definition is the variable's trade-off text. §I gives one per variable,
  * not one per option, so options carry no text of their own here.
+ * hint: a one-line prompt shown under the variable name on the Simulator
+ * (P4.3). The spec has no such text; these are site wording, written to say
+ * what the decision is about without judging the options.
  */
 (function (root) {
   'use strict';
@@ -12,6 +15,7 @@
     {
       id: 'criteria',
       name: 'Screening criteria emphasis',
+      hint: 'Which kind of evidence counts most',
       options: [
         { id: 'balanced', label: 'Balanced' },
         { id: 'qualification-heavy', label: 'Qualification-heavy' },
@@ -27,6 +31,7 @@
     {
       id: 'strictness',
       name: 'Screening strictness',
+      hint: 'How high the pass threshold is',
       options: [
         { id: 'lenient', label: 'Lenient' },
         { id: 'moderate', label: 'Moderate' },
@@ -40,6 +45,7 @@
     {
       id: 'oversight',
       name: 'Human oversight',
+      hint: 'Which applications a person reviews',
       options: [
         { id: 'fully-automated', label: 'Fully automated' },
         { id: 'review-flagged', label: 'Review flagged applications' },
@@ -52,6 +58,7 @@
     {
       id: 'explanation',
       name: 'Explanation and appeal',
+      hint: 'What applicants are told, and whether they can appeal',
       options: [
         { id: 'result-only', label: 'Result only' },
         { id: 'reasons-given', label: 'Reasons given' },
@@ -65,6 +72,7 @@
     {
       id: 'accommodation',
       name: 'Assessment accommodation',
+      hint: 'Whether the assessment format can adapt to an applicant’s needs',
       options: [
         { id: 'standardized', label: 'Standardized assessment only' },
         { id: 'accommodations', label: 'Reasonable accommodations on request' }
@@ -77,6 +85,7 @@
     {
       id: 'dataScope',
       name: 'Data collection scope',
+      hint: 'How much applicant information the system collects',
       options: [
         { id: 'minimum', label: 'Minimum necessary information' },
         { id: 'extended', label: 'Extended applicant information' }
@@ -90,6 +99,7 @@
     {
       id: 'biasAudit',
       name: 'Bias audit',
+      hint: 'Whether and how often results are checked for unfair patterns',
       options: [
         { id: 'none', label: 'None' },
         { id: 'annual', label: 'Annual audit' },
@@ -103,6 +113,7 @@
     {
       id: 'modelScale',
       name: 'AI model scale',
+      hint: 'How large a model runs, and where',
       options: [
         { id: 'lightweight', label: 'Lightweight model (run locally)' },
         { id: 'large', label: 'Large model (cloud)' }
