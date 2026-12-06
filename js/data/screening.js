@@ -1,4 +1,4 @@
-/* Screening outcome rules (P2.6). Source: Screening Logic §IV.
+/* Screening outcome rules (P2.6, shapes for P3.3). Source: Screening Logic §IV.
  *
  * Known:
  *   intro, steps   §IV.A evaluation steps
@@ -7,15 +7,28 @@
  *                  review band; below `reviewMin` does not proceed.
  *   outcomes       §IV.C conditions and system actions
  *   profileNotes   §IV.D profile-specific outcome logic
- * Pending (pending pattern; see DEVELOPMENT.md):
- *   weights               README 5.2  how each criteria emphasis weights the scores
- *   safeguardInteractions README 5.3  which interactions force Human Review
- *   fullyAutomatedBand    README 5.4  review band with no reviewer
- *   reviewAll, reviewFlagged, flaggedMeans  README 5.5
- *   flagRules             README 5.6  model confidence, data quality, material
- *                                     flags, incomplete or unreadable evidence
- *   applicantC.standardized  README 5.8
- *   applicantA.resultOnlyNotice  README 5.9
+ *   reviewBandNotices  §IV.D: in the review band, A's result discloses that
+ *                  experience weighting drove the lower score.
+ *
+ * Pending (pending pattern; see DEVELOPMENT.md). When an answer arrives,
+ * replace pending(...) with a value of the shape shown. These shapes are how
+ * js/engine.js reads the answers; if an answer doesn't fit, change the shape
+ * here and in computeScreening together.
+ *   weights[criteriaOption]  README 5.2  { qualification, experience, competency }
+ *        non-negative numbers. Screening score = sum(weight x score) / sum(weight).
+ *   safeguardInteractions   README 5.3  array of interaction ids ('1', '5a', …)
+ *        that force Human Review when they fire; [] for none.
+ *   fullyAutomatedBand      README 5.4  'review' or 'not-proceed': the outcome
+ *        for a review-band score under Fully automated.
+ *   reviewAll               README 5.5  { everyResultToReview: true/false }
+ *   reviewFlagged           README 5.5  { flags: [flag, …] } extra flags that
+ *        count only under Review flagged applications (same shape as flagRules).
+ *   flagRules               README 5.6  array of { id, label, applicants: ['A', …] }
+ *        flags that send those applicants to Human Review; [] for none.
+ *   accommodationUnderStandardized  README 5.8  { forcesReview: true/false,
+ *        penalty: points taken off the screening score (0 for none) }
+ *   reviewBandNoticeUnderResultOnly README 5.9  true/false
+ * Applicant scores and the LET gate are in applicants.js (README 5.1, 5.7).
  */
 (function (root) {
   'use strict';
@@ -108,6 +121,10 @@
         'without penalizing the applicant.'
     },
 
+    reviewBandNotices: {
+      A: 'Experience weighting drove the lower score.'
+    },
+
     // Pending rules
     weights: {
       'balanced': pending('README 5.2'),
@@ -119,14 +136,9 @@
     fullyAutomatedBand: pending('README 5.4'),
     reviewAll: pending('README 5.5'),
     reviewFlagged: pending('README 5.5'),
-    flaggedMeans: pending('README 5.5'),
     flagRules: pending('README 5.6'),
-    applicantC: {
-      standardized: pending('README 5.8')
-    },
-    applicantA: {
-      resultOnlyNotice: pending('README 5.9')
-    }
+    accommodationUnderStandardized: pending('README 5.8'),
+    reviewBandNoticeUnderResultOnly: pending('README 5.9')
   };
 
   root.Sim = root.Sim || {};

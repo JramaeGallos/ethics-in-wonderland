@@ -117,13 +117,173 @@
     return out;
   }
 
+  /* ---------------------------------------------------------------------
+   * Screening (P3.3). Screening Logic §IV, using the answer shapes written
+   * down in js/data/screening.js.
+   * ------------------------------------------------------------------- */
+
+  function isPending(v) {
+    if (v && typeof v === 'object') {
+      if (v.status === 'pending') return true;
+      return Object.keys(v).some(function (k) { return isPending(v[k]); });
+    }
+    return false;
+  }
+
+  function pendingRefs(v, out) {
+    if (v && typeof v === 'object') {
+      if (v.status === 'pending') { out.push(v.ref); return out; }
+      Object.keys(v).forEach(function (k) { pendingRefs(v[k], out); });
+    }
+    return out;
+  }
+
+  function refOrder(a, b) {
+    var na = parseFloat(String(a).replace(/^\D+/, ''));
+    var nb = parseFloat(String(b).replace(/^\D+/, ''));
+    return na - nb || (a < b ? -1 : a > b ? 1 : 0);
+  }
+
+  /* The values this applicant and selection need, keyed by name. Only values
+     the path actually reads are listed, so an answer that doesn't matter for
+     this setting never blocks the result. */
+  function neededValues(selection, applicant, sc, fired) {
+    var need = {
+      passesLET: applicant.passesLET,
+      scores: applicant.scores,
+      weights: sc.weights[selection.criteria],
+      flagRules: sc.flagRules
+    };
+    if (fired.length) need.safeguardInteractions = sc.safeguardInteractions;
+    if (selection.oversight === 'fully-automated') need.fullyAutomatedBand = sc.fullyAutomatedBand;
+    if (selection.oversight === 'review-all') need.reviewAll = sc.reviewAll;
+    if (selection.oversight === 'review-flagged') need.reviewFlagged = sc.reviewFlagged;
+    if (applicant.requestsAccommodation && selection.accommodation === 'standardized') {
+      need.accommodationUnderStandardized = sc.accommodationUnderStandardized;
+    }
+    if (sc.reviewBandNotices && sc.reviewBandNotices[applicant.id] && selection.explanation === 'result-only') {
+      need.reviewBandNoticeUnderResultOnly = sc.reviewBandNoticeUnderResultOnly;
+    }
+    return need;
+  }
+
+  function outcomeById(sc, id) {
+    for (var i = 0; i < sc.outcomes.length; i++) if (sc.outcomes[i].id === id) return sc.outcomes[i];
+    throw new Error('screening: no outcome ' + id);
+  }
+
+  /* Returns { status: 'pending', missing: ['README 5.1', …] } while any value
+   * this path needs is undecided. Otherwise returns
+   *   { status: 'ok', outcome, score, band, threshold, reasons, notices, steps }
+   * outcome   the §IV.C entry (id, name, conditions, action)
+   * band      'proceed' | 'review' | 'below'
+   * reasons   [{ id, … }] why the outcome was reached
+   *           ids: gate-failed, review-band, accommodation, flag, safeguard,
+   *           review-all, above-threshold, below-band, review-band-no-reviewer
+   */
+  function computeScreening(selection, applicantId, data) {
+    data = data || siteData();
+    checkSelection(selection, data);
+    var sc = data.screening;
+    var applicant = null;
+    data.applicants.forEach(function (a) { if (a.id === applicantId) applicant = a; });
+    if (!applicant) throw new Error('Unknown applicant: ' + applicantId);
+
+    var fired = computeIndicators(selection, data).firedInteractions;
+    var need = neededValues(selection, applicant, sc, fired);
+    var missing = pendingRefs(need, []).filter(function (r, i, all) { return all.indexOf(r) === i; });
+    if (missing.length) return { status: 'pending', missing: missing.sort(refOrder) };
+
+    var threshold = sc.thresholds[selection.strictness];
+    var steps = {};
+    var reasons = [];
+    var notices = [];
+
+    // Step 1: completeness and mandatory gate check (§IV.A).
+    steps.gate = { passed: need.passesLET === true };
+    if (!steps.gate.passed) {
+      reasons.push({ id: 'gate-failed' });
+      return {
+        status: 'ok', outcome: outcomeById(sc, 'not-proceed'), score: null, band: null,
+        threshold: threshold, reasons: reasons, notices: notices, steps: steps
+      };
+    }
+
+    // Step 2: criteria domain evaluation (§IV.A): weighted score vs thresholds.
+    var w = need.weights;
+    var s = need.scores;
+    var totalW = w.qualification + w.experience + w.competency;
+    if (!(totalW > 0)) throw new Error('screening: weights for ' + selection.criteria + ' add up to 0');
+    var score = (w.qualification * s.qualification + w.experience * s.experience + w.competency * s.competency) / totalW;
+    var acc = need.accommodationUnderStandardized;
+    if (acc && acc.penalty) score -= acc.penalty;
+    score = Math.round(score * 10) / 10;
+    var band = score >= threshold.proceed ? 'proceed' : score >= threshold.reviewMin ? 'review' : 'below';
+    steps.criteria = { score: score, band: band };
+
+    // Step 3: safeguard and interaction resolution (§IV.A, §IV.C, §IV.D).
+    var review = [];
+    if (band === 'review') {
+      if (selection.oversight === 'fully-automated' && need.fullyAutomatedBand === 'not-proceed') {
+        reasons.push({ id: 'review-band-no-reviewer' });
+      } else {
+        review.push({ id: 'review-band' });
+      }
+    }
+    if (applicant.requestsAccommodation) {
+      var forces = selection.accommodation === 'standardized' ? acc.forcesReview : true;
+      if (forces) review.push({ id: 'accommodation' });
+    }
+    var flags = need.flagRules.concat(
+      selection.oversight === 'review-flagged' ? need.reviewFlagged.flags : []
+    );
+    flags.forEach(function (f) {
+      if (f.applicants.indexOf(applicant.id) !== -1) review.push({ id: 'flag', flag: f.id, label: f.label });
+    });
+    if (fired.length) {
+      fired.forEach(function (x) {
+        if (need.safeguardInteractions.indexOf(x.id) !== -1) review.push({ id: 'safeguard', interaction: x.id });
+      });
+    }
+    if (selection.oversight === 'review-all' && need.reviewAll.everyResultToReview) {
+      review.push({ id: 'review-all' });
+    }
+    steps.safeguards = { review: review };
+
+    var outcomeId;
+    if (review.length) {
+      outcomeId = 'review';
+      reasons = reasons.concat(review);
+    } else if (band === 'proceed') {
+      outcomeId = 'proceed';
+      reasons.push({ id: 'above-threshold' });
+    } else {
+      outcomeId = 'not-proceed';
+      if (band === 'below') reasons.push({ id: 'below-band' });
+    }
+
+    var notice = sc.reviewBandNotices && sc.reviewBandNotices[applicant.id];
+    var inBandReview = review.some(function (r) { return r.id === 'review-band'; });
+    if (notice && inBandReview &&
+        (selection.explanation !== 'result-only' || need.reviewBandNoticeUnderResultOnly === true)) {
+      notices.push(notice);
+    }
+
+    return {
+      status: 'ok', outcome: outcomeById(sc, outcomeId), score: score, band: band,
+      threshold: threshold, reasons: reasons, notices: notices, steps: steps
+    };
+  }
+
   var Sim = (root.Sim = root.Sim || {});
   Sim.engine = {
     START: START,
     FLOOR: FLOOR,
     defaultSelection: defaultSelection,
     computeIndicators: computeIndicators,
-    diff: diff
+    computeScreening: computeScreening,
+    diff: diff,
+    isPending: isPending
   };
   if (typeof module !== 'undefined') module.exports = Sim.engine;
 })(typeof window !== 'undefined' ? window : globalThis);
