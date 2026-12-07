@@ -748,6 +748,7 @@ body { overflow-wrap: break-word; }
 .facts-table thead th:first-child { width: 55%; }
 .facts-table td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.6; overflow-wrap: anywhere; }
 .facts-table__source { color: var(--muted); font-size: 14px; }
+.facts-table__verify { display: block; width: fit-content; margin-top: 6px; }
 @media (max-width: 599px) {
   .facts-table, .facts-table tbody, .facts-table tr, .facts-table td { display: block; width: auto; }
   .facts-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

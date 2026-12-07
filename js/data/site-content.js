@@ -45,7 +45,6 @@
         stakeholdersTitle: 'Who is affected (stakeholders)',
         howToUseTitle: 'How to use this site',
         factsTitle: 'Facts used above, and where they come from',
-        verifyFlag: 'Still to verify', // no longer shown on Home (README D24); kept for the record
         factColumn: 'Fact', // README D24: facts table, Fact and Source only
         sourceColumn: 'Source'
       },
@@ -135,44 +134,36 @@
           'They do not predict real outcomes or describe DepEd\'s actual system.'
         ]
       },
-      // verify: true where the spec says the fact still has to be checked.
+      // README D26: each fact split into Fact and Source. verifyNote is the
+      // spec's "Verify …" sentence, shown highlighted as still to be checked.
       facts: [
         {
-          text:
-            'Teacher I (elementary and junior high) needs no prior experience or training, but needs ' +
-            'RA 1080 teacher eligibility (LET). Sources: SDO Valenzuela recruitment FAQ ' +
-            '(sites.google.com/view/sdo-valenzuela-rsp/faqs); DepEd Order No. 019, s. 2025 on amended ' +
-            'qualification standards (deped.gov.ph, June 24, 2025). Verify the exact wording in the ' +
-            'Order itself.',
-          verify: true
+          fact: 'Teacher I (elementary and junior high) needs no prior experience or training, but ' +
+            'needs RA 1080 teacher eligibility (LET).',
+          source: 'SDO Valenzuela recruitment FAQ (sites.google.com/view/sdo-valenzuela-rsp/faqs); ' +
+            'DepEd Order No. 019, s. 2025 on amended qualification standards (deped.gov.ph, June 24, 2025).',
+          verifyNote: 'Verify the exact wording in the Order itself.'
         },
         {
-          text:
-            'Hiring rules: DepEd Order No. 007, s. 2023 on recruitment, selection and appointment, and ' +
-            'its amendments. Source: SDO Dasmariñas memo (depeddasma.edu.ph/?p=20667). Verify the ' +
-            'amending order number in the Order itself.',
-          verify: true
+          fact: 'Hiring rules: DepEd Order No. 007, s. 2023 on recruitment, selection and appointment, ' +
+            'and its amendments.',
+          source: 'SDO Dasmariñas memo (depeddasma.edu.ph/?p=20667).',
+          verifyNote: 'Verify the amending order number in the Order itself.'
         },
         {
-          text:
-            'One division\'s 2026 scoring includes 35 points for classroom observation and 25 for ' +
-            'teacher reflection out of 100. Source: DepEd Imus City Division Memorandum 045, s. 2026. ' +
-            'Other divisions may differ.',
-          verify: false
+          fact: 'One division\'s 2026 scoring includes 35 points for classroom observation and 25 for ' +
+            'teacher reflection out of 100.',
+          source: 'DepEd Imus City Division Memorandum 045, s. 2026. Other divisions may differ.'
         },
         {
-          text:
-            '32,916 new Teacher I positions created for 2026. Sources: Inquirer, Dec 3, 2025 ' +
-            '(newsinfo.inquirer.net/?p=2150164); BusinessWorld, May 21, 2026 ' +
-            '(bworldonline.com/the-nation/2026/05/21/751379/faster-teacher-recruitment-urged).',
-          verify: false
+          fact: '32,916 new Teacher I positions created for 2026.',
+          source: 'Inquirer, Dec 3, 2025 (newsinfo.inquirer.net/?p=2150164); BusinessWorld, May 21, ' +
+            '2026 (bworldonline.com/the-nation/2026/05/21/751379/faster-teacher-recruitment-urged).'
         },
         {
-          text:
-            'Shortage estimates: DepEd about 30,000 (Philstar, May 21, 2025, ' +
-            'philstar.com/headlines/2025/05/21/2444622); nonprofit claim of about 65,000 ' +
-            '(BusinessWorld, bworldonline.com/?p=676790).',
-          verify: false
+          fact: 'Shortage estimates: DepEd about 30,000',
+          source: 'Philstar, May 21, 2025, philstar.com/headlines/2025/05/21/2444622; nonprofit claim ' +
+            'of about 65,000 (BusinessWorld, bworldonline.com/?p=676790).'
         }
       ]
     },

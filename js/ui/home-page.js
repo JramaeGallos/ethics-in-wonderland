@@ -109,13 +109,6 @@
     return list;
   }
 
-  /* Splits a fact at "Source:" / "Sources:" into [fact, source]. A fact with
-     its sources written inline has no split, and fills both columns. */
-  function splitFact(text) {
-    var m = String(text).match(/^(.*?)\s*(Sources?:\s*.*)$/);
-    return m ? [m[1], m[2].replace(/^Sources?:\s*/, '')] : [text, null];
-  }
-
   // P6.2 Scenario content, laid out per README D24 (P11.7)
   function buildSections() {
     var frag = document.createDocumentFragment();
@@ -164,18 +157,19 @@
     thead.appendChild(hr);
     table.appendChild(thead);
     var tbody = el('tbody');
-    home.facts.forEach(function (fact) {
-      var parts = splitFact(fact.text);
+    home.facts.forEach(function (item) {
       var tr = el('tr');
-      var f = el('td', 'facts-table__fact', parts[0]);
-      if (parts[1] == null) f.colSpan = 2;
+      var f = el('td', 'facts-table__fact', item.fact);
       f.setAttribute('data-label', L.factColumn);
       tr.appendChild(f);
-      if (parts[1] != null) {
-        var src = el('td', 'facts-table__source', parts[1]);
-        src.setAttribute('data-label', L.sourceColumn);
-        tr.appendChild(src);
+      var src = el('td', 'facts-table__source', item.source);
+      src.setAttribute('data-label', L.sourceColumn);
+      // README D26: the "Verify …" sentence stands out as still to be checked.
+      if (item.verifyNote) {
+        src.appendChild(document.createTextNode(' '));
+        src.appendChild(el('span', 'pending facts-table__verify', item.verifyNote));
       }
+      tr.appendChild(src);
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
@@ -199,6 +193,6 @@
     root.appendChild(buildSections());
   }
 
-  Sim.home = { youTubeId: youTubeId, splitFact: splitFact };
+  Sim.home = { youTubeId: youTubeId };
   build();
 })();
