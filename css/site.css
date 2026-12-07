@@ -513,23 +513,33 @@ body { overflow-wrap: break-word; }
 .x--active .x__sub { color: var(--notice-ink); }
 .x__because { margin-top: 4px; }
 
-/* Explanation panel */
+/* Explanation panel: one table (P11.5, D20). Active interactions first. */
 .sim__explain { margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 24px; }
 .explain__title { margin-bottom: 16px; }
-.explain__sub { font-size: 20px; margin: 24px 0 12px; }
-.explain__none { color: var(--muted); }
-.explain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-.explain { border: 1px solid var(--rule); background: var(--surface); padding: 16px; margin-bottom: 16px; }
-.explain-grid .explain { margin-bottom: 0; }
-.explain--interaction { border-color: var(--accent); }
-.explain__name { font-family: var(--font-body); font-size: 15px; font-weight: 600; margin: 0 0 8px; }
-.explain__points { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
-.explain__tradeoff { margin: 8px 0 0; font-size: 14px; }
+.gl-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.gl-table thead th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 12px 8px 0; border-bottom: 2px solid var(--ink); }
+.gl-table thead th:first-child { width: 26%; }
+.gl-table thead th:nth-child(2), .gl-table thead th:nth-child(3) { width: 17%; }
+.gl-table td, .gl-row__name { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
+.gl-row__name { font-weight: 400; }
+.gl-row__title { display: block; font-weight: 600; }
+.gl-row__points { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.gl-row--interaction .gl-row__name { border-left: 3px solid var(--accent); padding-left: 10px; }
+.gl-group th { text-align: left; padding: 20px 0 8px; font-family: var(--font-head); font-size: 18px; font-weight: 600; border-bottom: 1px solid var(--ink); }
+.gl-group__note { display: block; margin-top: 4px; font-family: var(--font-body); font-size: 14px; font-weight: 400; color: var(--muted); }
+.gl-table .explain__tradeoff { margin: 0; font-size: 14px; }
 .explain__more summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 14px; }
 .explain__more p { font-size: 14px; }
-.gl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; font-size: 14px; align-items: start; }
-.gl dt { font-weight: 600; }
-.gl dd { margin: 0; }
+/* Phones: one block per row, each cell labelled. */
+@media (max-width: 699px) {
+  .gl-table, .gl-table tbody, .gl-table tr, .gl-table td, .gl-table th { display: block; width: auto !important; }
+  .gl-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .gl-row { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .gl-table td, .gl-row__name { padding: 0 0 8px; border: 0; }
+  .gl-row--interaction { border-left: 3px solid var(--accent); padding-left: 10px; }
+  .gl-row--interaction .gl-row__name { border: 0; padding-left: 0; }
+  .gl-table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+}
 
 @media (min-width: 768px) {
   .card { padding: 20px; }

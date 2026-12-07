@@ -40,6 +40,7 @@
     firedHeading: 'Active interactions',
     noneFired: 'No interaction is active with these settings.',
     optionsHeading: 'Your eight decisions',
+    decisionColumn: 'Decision · your choice', // README D20
     arrowFadeMs: 5000 // README D4
   };
 
@@ -493,17 +494,50 @@
     });
   }
 
-  // ---------- explanation panel (P4.7) -----------------------------------
+  // ---------- explanation panel (P4.7; table in P11.5, README D20) --------
+  // One table: active interactions first, then the eight decisions. Columns:
+  // Decision · your choice | Who gains | Who loses | Trade-off.
 
-  function gainsLosses(entry) {
-    var dl = el('dl', 'gl');
-    [[UI.gains, entry.gains], [UI.losses, entry.losses]].forEach(function (pair) {
-      dl.appendChild(el('dt', null, pair[0]));
-      var dd = el('dd');
-      dd.appendChild(textOrPending(pair[1]));
-      dl.appendChild(dd);
-    });
-    return dl;
+  function cellOrPending(value) {
+    var td = el('td');
+    td.appendChild(textOrPending(value));
+    return td;
+  }
+
+  function explainRow(nameText, pointsLine, entry, analysis, isInteraction) {
+    var tr = el('tr', isInteraction ? 'gl-row gl-row--interaction' : 'gl-row');
+    var th = el('th', 'gl-row__name');
+    th.scope = 'row';
+    th.appendChild(el('span', 'gl-row__title', nameText));
+    if (pointsLine) th.appendChild(el('span', 'gl-row__points', pointsLine));
+    tr.appendChild(th);
+    var gains = cellOrPending(entry.gains);
+    gains.setAttribute('data-label', UI.gains);
+    tr.appendChild(gains);
+    var losses = cellOrPending(entry.losses);
+    losses.setAttribute('data-label', UI.losses);
+    tr.appendChild(losses);
+    var trade = el('td', 'gl-row__tradeoff');
+    trade.setAttribute('data-label', UI.tradeoff);
+    trade.appendChild(el('p', 'explain__tradeoff', entry.tradeoff));
+    if (analysis) {
+      var details = el('details', 'explain__more');
+      details.appendChild(el('summary', null, UI.analysis));
+      analysis.forEach(function (p) { details.appendChild(el('p', null, p)); });
+      trade.appendChild(details);
+    }
+    tr.appendChild(trade);
+    return tr;
+  }
+
+  function groupRow(text, extra) {
+    var tr = el('tr', 'gl-group');
+    var th = el('th', null, text);
+    th.colSpan = 4;
+    th.scope = 'colgroup';
+    if (extra) th.appendChild(el('span', 'gl-group__note', extra));
+    tr.appendChild(th);
+    return tr;
   }
 
   function updateExplanations(result) {
@@ -513,36 +547,34 @@
     h.id = 'explain-title';
     root.appendChild(h);
 
-    root.appendChild(el('h3', 'explain__sub', UI.firedHeading));
-    if (!result.firedInteractions.length) {
-      root.appendChild(el('p', 'explain__none', UI.noneFired));
-    }
+    var table = el('table', 'gl-table');
+    table.setAttribute('aria-labelledby', 'explain-title');
+    var thead = el('thead');
+    var hr = el('tr');
+    [UI.decisionColumn, UI.gains, UI.losses, UI.tradeoff].forEach(function (t) {
+      var th = el('th', null, t);
+      th.scope = 'col';
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    var fired = el('tbody');
+    fired.appendChild(groupRow(UI.firedHeading, result.firedInteractions.length ? null : UI.noneFired));
     result.firedInteractions.forEach(function (x) {
       var e = data.explanations.interactions[x.id];
-      var art = el('article', 'explain explain--interaction');
-      art.appendChild(el('h4', 'explain__name', x.label + ': ' + x.analysis.condition));
-      art.appendChild(el('p', 'explain__points', pointsText(x.points)));
-      art.appendChild(gainsLosses(e));
-      art.appendChild(el('p', 'explain__tradeoff', UI.tradeoff + ': ' + e.tradeoff));
-      var details = el('details', 'explain__more');
-      details.appendChild(el('summary', null, UI.analysis));
-      x.analysis.paragraphs.forEach(function (p) { details.appendChild(el('p', null, p)); });
-      art.appendChild(details);
-      root.appendChild(art);
+      fired.appendChild(explainRow(x.label + ': ' + x.analysis.condition, pointsText(x.points), e, x.analysis.paragraphs, true));
     });
+    table.appendChild(fired);
 
-    root.appendChild(el('h3', 'explain__sub', UI.optionsHeading));
-    var grid = el('div', 'explain-grid');
+    var opts = el('tbody');
+    opts.appendChild(groupRow(UI.optionsHeading));
     data.variables.forEach(function (v) {
       var opt = state.selection[v.id];
-      var e = data.explanations.options[v.id][opt];
-      var art = el('article', 'explain');
-      art.appendChild(el('h4', 'explain__name', v.name + ': ' + optionLabel(v, opt)));
-      art.appendChild(gainsLosses(e));
-      art.appendChild(el('p', 'explain__tradeoff', UI.tradeoff + ': ' + e.tradeoff));
-      grid.appendChild(art);
+      opts.appendChild(explainRow(v.name + ': ' + optionLabel(v, opt), null, data.explanations.options[v.id][opt], null, false));
     });
-    root.appendChild(grid);
+    table.appendChild(opts);
+    root.appendChild(table);
   }
 
   // ---------- update loop (P4.1) -----------------------------------------
