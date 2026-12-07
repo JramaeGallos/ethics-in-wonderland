@@ -160,9 +160,13 @@
     return s;
   }
 
-  function notesList(n) {
+  /* README D31, D32: the interaction group's weight and course-concept notes,
+     plus a rule-specific assumption only where one is set. */
+  function notesList(group, assumption) {
     var dl = el('dl', 'notes');
-    [[UI.weight, n.weight], [UI.concepts, n.concepts], [UI.assumption, n.assumption]].forEach(function (p) {
+    var pairs = [[UI.weight, group.weight], [UI.concepts, group.concepts]];
+    if (assumption) pairs.push([UI.assumption, assumption]);
+    pairs.forEach(function (p) {
       dl.appendChild(el('dt', null, p[0]));
       var dd = el('dd');
       dd.appendChild(textOrPending(p[1]));
@@ -351,7 +355,7 @@
         li.appendChild(el('p', 'rule__because', UI.because + ': ' + r.variable.definition));
         // README D32: a rule-specific assumption only where the team wrote one.
         var assumption = data.matrix.notes.assumptionByCell[r.key];
-        if (assumption) li.appendChild(para(null, UI.assumption, assumption, 'rule__assumption'));
+        if (assumption) para(li, UI.assumption, assumption, 'rule__assumption');
         list.appendChild(li);
       });
       panel.appendChild(list);
@@ -428,7 +432,8 @@
       d.appendChild(el('h4', null, UI.tradeoff));
       d.appendChild(el('p', null, x.analysis.tradeoff));
       art.appendChild(d);
-      art.appendChild(notesList(x));
+      var group = data.interactions.notesByGroup[String(x.id).replace(/[a-z]$/, '')];
+      art.appendChild(notesList(group, x.assumption));
       s.appendChild(art);
     });
     return s;

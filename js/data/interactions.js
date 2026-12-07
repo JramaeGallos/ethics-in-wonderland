@@ -370,13 +370,24 @@
     }
   ];
 
-  // Per-rule notes for How the Model Works (P5.4), still to be written
-  // (DEVELOPMENT.md P10.8). Replace a pending value with text to fill it.
+  /* Grouped notes for How the Model Works (README D31, D32; P13.3): one
+   * "how the weight was set" and one "course concepts" note per interaction
+   * group. 5a, 5b and 5c share group '5' (the id without its letter). Still to
+   * be written (DEVELOPMENT.md P10.8): replace a pending value with text.
+   * A rule-specific assumption is shown only if set on the interaction itself
+   * (x.assumption = '...'). Non-enumerable, so the array is unchanged. */
+  function pendingNote(ref) { return { status: 'pending', ref: ref }; }
+  var notesByGroup = {};
   interactions.forEach(function (x) {
-    if (!x.weight) x.weight = { status: 'pending', ref: 'how the weight was set (P10.8)' };
-    if (!x.concepts) x.concepts = { status: 'pending', ref: 'course concepts (P10.8)' };
-    if (!x.assumption) x.assumption = { status: 'pending', ref: 'rule-specific assumption (P10.8)' };
+    var g = String(x.id).replace(/[a-z]$/, '');
+    if (!notesByGroup[g]) {
+      notesByGroup[g] = {
+        weight: pendingNote('how the weight was set (P10.8)'),
+        concepts: pendingNote('course concepts (P10.8)')
+      };
+    }
   });
+  Object.defineProperty(interactions, 'notesByGroup', { value: notesByGroup, enumerable: false });
 
   root.Sim = root.Sim || {};
   root.Sim.data = root.Sim.data || {};
