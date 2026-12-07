@@ -121,11 +121,20 @@
         'System developers and vendors, who are responsible for how the tool is built',
         'The environment, which bears the energy and storage cost of computing'
       ],
-      howToUse:
-        'Open the Simulator, pick an applicant profile, and change the eight decisions. The dashboard ' +
-        'updates right away. Then read How the Model Works to see every rule and why it exists. All ' +
-        'scores are hypothetical and are meant to illustrate trade-offs. They do not predict real ' +
-        'outcomes or describe DepEd\'s actual system.',
+      // README D25: numbered steps, then the last two sentences as a note.
+      howToUse: {
+        steps: [
+          'Open the Simulator.',
+          'Pick an applicant profile.',
+          'Change the eight decisions.',
+          'The dashboard updates right away.',
+          'Read How the Model Works to see every rule and why it exists.'
+        ],
+        note: [
+          'All scores are hypothetical and are meant to illustrate trade-offs.',
+          'They do not predict real outcomes or describe DepEd\'s actual system.'
+        ]
+      },
       // verify: true where the spec says the fact still has to be checked.
       facts: [
         {

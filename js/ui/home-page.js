@@ -144,7 +144,11 @@
     frag.appendChild(who);
 
     var how = section('how-to-use', L.howToUseTitle);
-    how.appendChild(el('p', null, home.howToUse));
+    // README D25: numbered steps, and the closing sentences as a note.
+    var steps = el('ol', 'how-steps');
+    home.howToUse.steps.forEach(function (t) { steps.appendChild(el('li', null, t)); });
+    how.appendChild(steps);
+    how.appendChild(el('p', 'how-note', home.howToUse.note.join(' ')));
     frag.appendChild(how);
 
     var facts = section('facts', L.factsTitle);
