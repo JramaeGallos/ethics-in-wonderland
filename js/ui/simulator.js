@@ -29,7 +29,6 @@
     clearSnapshot: 'Clear',
     snapshotLabel: 'vs snapshot',
     interactionsHeading: 'Variable interactions',
-    interactionsLink: 'Read the rules and sources',
     active: 'ACTIVE',
     inactive: 'inactive',
     explainHeading: 'Who gains, who loses, and what is traded off',
@@ -473,9 +472,7 @@
       }).join('');
     });
     card.appendChild(list);
-    var link = el('a', 'card__link', UI.interactionsLink);
-    link.href = 'model.html#interactions';
-    card.appendChild(link);
+    // The "Read the rules and sources" link was removed in P12.4 (README D28).
   }
 
   function updateInteractions(result) {
