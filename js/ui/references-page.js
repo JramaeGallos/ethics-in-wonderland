@@ -1,4 +1,4 @@
-/* References, AI Use, and Contributions page (P7.1-P7.3). Builds the three
+/* About this Project page (P7.1-P7.3; renamed in P11.2, README D10). Builds the three
  * sections from Sim.data.siteContent. Load after js/data/site-content.js and
  * js/ui/layout.js. */
 (function () {

@@ -240,7 +240,7 @@
     aiUse: pending('AI-use declaration'),
     contributions: pending('Member contributions'),
 
-    // Page wording for References, AI Use, and Contributions (P7). Section
+    // Page wording for About this Project (P7; renamed in P11.2, README D10). Section
     // headings follow the spec's Page 4 list; the intro lines are site wording.
     referencesPage: {
       referencesTitle: 'References',

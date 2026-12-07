@@ -23,7 +23,7 @@
       { page: 'home', href: 'index.html', label: 'Home' },
       { page: 'simulator', href: 'simulator.html', label: 'Simulator' },
       { page: 'model', href: 'model.html', label: 'How the Model Works' },
-      { page: 'references', href: 'references.html', label: 'References, AI Use, and Contributions' }
+      { page: 'references', href: 'references.html', label: 'About this Project' }
     ],
     // README D12
     disclaimer:
