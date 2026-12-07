@@ -789,9 +789,7 @@ body { overflow-wrap: break-word; }
 .contrib th, .contrib td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .contrib thead th { font-size: 13px; color: var(--muted); }
 .contrib tbody th { width: 38%; }
-.contrib__did { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
-.contrib__assigned { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.contrib__label { font-weight: 600; }
+.contrib__text { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 /* Phones: one block per member instead of a sideways-scrolling table. */
 @media (max-width: 599px) {
   .contrib thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

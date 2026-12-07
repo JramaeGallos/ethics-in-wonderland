@@ -88,8 +88,8 @@
     return s;
   }
 
-  // P7.3 (two columns since P11.7, README D24: Member | Contribution, where
-  // Contribution is the role and the assigned work from the spec).
+  // P7.3 (two columns since P11.7, README D24; P12.5, D29): Member |
+  // Contribution, where Contribution is the role and what the member does.
   function buildContributions() {
     var s = section('contributions', L.contributionsTitle, L.contributionsIntro);
     var wrap = el('div', 'table-scroll');
@@ -105,21 +105,14 @@
     table.appendChild(thead);
 
     var tbody = el('tbody');
-    var filled = isPending(content.contributions) ? null : content.contributions;
     content.team.forEach(function (person) {
       var tr = el('tr');
       var name = el('th', null, person.member);
       name.scope = 'row';
       tr.appendChild(name);
-
       var cell = el('td');
       cell.appendChild(el('strong', null, person.role));
-      var assigned = el('p', 'contrib__assigned');
-      assigned.appendChild(el('span', 'contrib__label', L.assignedLabel + ' '));
-      assigned.appendChild(document.createTextNode(person.assigned));
-      cell.appendChild(assigned);
-      // What each member actually did (P10.6) goes in the same cell once filled.
-      if (filled && filled[person.member]) cell.appendChild(el('p', 'contrib__did', filled[person.member]));
+      cell.appendChild(el('p', 'contrib__text', person.contribution));
       tr.appendChild(cell);
       tbody.appendChild(tr);
     });
@@ -127,13 +120,6 @@
     wrap.appendChild(table);
     s.appendChild(wrap);
 
-    // Until P10.6 arrives, one pending note under the table instead of a
-    // pending box in every row.
-    if (!filled) {
-      var note = el('p', 'refs__intro');
-      note.appendChild(Sim.ui.pending(isPending(content.contributions) ? content.contributions.ref : 'Member contributions'));
-      s.appendChild(note);
-    }
     if (isPending(content.members)) {
       var names = el('p', 'refs__intro');
       names.appendChild(document.createTextNode('Full names: '));

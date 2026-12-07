@@ -240,7 +240,6 @@
     ],
 
     aiUse: pending('AI-use declaration'),
-    contributions: pending('Member contributions'),
 
     // Page wording for About this Project (P7; renamed in P11.2, README D10). Section
     // headings follow the spec's Page 4 list; the intro lines are site wording.
@@ -252,48 +251,49 @@
       aiUseIntro: 'Which AI tools we used, for what tasks, and how we verified their outputs.',
       contributionsTitle: 'Who did what',
       contributionsIntro: 'Each member and their specific contributions.',
-      // README D24: two columns, Member and Contribution (role + assigned work).
+      // README D24, D29: two columns, Member and Contribution (role + contribution).
       columns: { member: 'Member', contribution: 'Contribution' },
-      linkLabel: 'Link', // references show "Link ↗"; full URL on hover and in print (D24)
-      assignedLabel: 'Assigned:'
+      linkLabel: 'Link' // references show "Link ↗"; full URL on hover and in print (D24)
     },
 
-    // Individual assignments (spec p. 2), as planned. The spec gives first
-    // names (Rachel, Abi, Leiz, Lovelle, Jramae); full names are README D11. What each member actually did is
-    // `contributions` above (P10.3, P10.6).
+    // Who did what (README D29). Roles from the spec (p. 2); full names are
+    // README D11. Contribution text rewritten from the spec drafts, with counts
+    // from the Screening Logic (7 indicators, 8 variables, 6 interactions).
     team: [
       {
         member: 'Maria Rachel M. Saluna',
         role: 'Project Proposal & Research',
-        assigned: 'Draft project proposal; verify DepEd policies and gather credible references; prepare Home page content.'
+        contribution:
+          'Drafts the project proposal, checks DepEd policies against credible references, and prepares the ' +
+          'Home page content.'
       },
       {
         member: 'Abigail Joyce P. Bailon',
         role: 'Screening Logic',
-        assigned:
-          'Translate the eight proposed decision variables into detailed rules, define how applicant profiles are ' +
-          'evaluated, and establish screening outcomes.'
+        contribution:
+          'Turns the eight decision variables into detailed screening rules, defines how each applicant profile ' +
+          'is evaluated, and sets the screening outcomes.'
       },
       {
         member: 'Leiz Isobelle L. Castor',
         role: 'Scoring & Dashboard',
-        assigned:
-          'Develop the scoring formulas and weights for the six consequence indicators; prepare the scoring matrix ' +
-          'and dashboard specifications.'
+        contribution:
+          'Develops the scoring formulas and weights for the seven consequence indicators, and prepares the ' +
+          'scoring matrix and dashboard specifications.'
       },
       {
         member: 'Lovelle P. Aguirre',
         role: 'Ethical Analysis & Documentation',
-        assigned:
-          'Develop the detailed calculations and explanations for the six proposed interactions; document ethical ' +
-          'justifications, assumptions, limitations, and AI use.'
+        contribution:
+          'Works out the calculations and explanations for the six variable interactions, and documents the ' +
+          'ethical justifications, assumptions, limitations and AI use.'
       },
       {
         member: 'Jramae A. Gallos',
         role: 'Website Development & Integration',
-        assigned:
-          'Design and build the four pages, implement the simulator, integrate everyone\'s work, and deploy the ' +
-          'website through GitHub Pages.'
+        contribution:
+          'Designs and builds the four pages, implements the simulator, brings the group\'s work together, and ' +
+          'deploys the site on GitHub Pages.'
       }
     ],
 
