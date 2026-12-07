@@ -45,7 +45,9 @@
         stakeholdersTitle: 'Who is affected (stakeholders)',
         howToUseTitle: 'How to use this site',
         factsTitle: 'Facts used above, and where they come from',
-        verifyFlag: 'Still to verify'
+        verifyFlag: 'Still to verify', // no longer shown on Home (README D24); kept for the record
+        factColumn: 'Fact', // README D24: facts table, Fact and Source only
+        sourceColumn: 'Source'
       },
       strip: [
         { numeral: 'I.', title: 'Decide', text: 'Pick an applicant and set eight screening decisions.' },
@@ -250,7 +252,9 @@
       aiUseIntro: 'Which AI tools we used, for what tasks, and how we verified their outputs.',
       contributionsTitle: 'Who did what',
       contributionsIntro: 'Each member and their specific contributions.',
-      columns: { member: 'Member', role: 'Role', contributions: 'Contributions' },
+      // README D24: two columns, Member and Contribution (role + assigned work).
+      columns: { member: 'Member', contribution: 'Contribution' },
+      linkLabel: 'Link', // references show "Link ↗"; full URL on hover and in print (D24)
       assignedLabel: 'Assigned:'
     },
 

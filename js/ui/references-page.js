@@ -54,10 +54,15 @@
       var li = el('li');
       appendMarked(li, ref.text);
       if (ref.url) {
+        // README D24: a short "Link ↗"; the full URL shows on hover (title),
+        // is read by screen readers, and is printed (see site.css @media print).
         li.appendChild(document.createTextNode(' '));
-        var a = el('a', null, ref.url);
+        var a = el('a', 'ref-link');
         a.href = ref.url;
         a.rel = 'noopener';
+        a.title = ref.url;
+        a.appendChild(el('span', 'ref-link__label', L.linkLabel + ' ↗'));
+        a.appendChild(el('span', 'ref-link__url', ref.url));
         li.appendChild(a);
       }
       if (ref.flag === 'bracket') {
@@ -83,14 +88,15 @@
     return s;
   }
 
-  // P7.3
+  // P7.3 (two columns since P11.7, README D24: Member | Contribution, where
+  // Contribution is the role and the assigned work from the spec).
   function buildContributions() {
     var s = section('contributions', L.contributionsTitle, L.contributionsIntro);
     var wrap = el('div', 'table-scroll');
     var table = el('table', 'contrib');
     var thead = el('thead');
     var head = el('tr');
-    ['member', 'role', 'contributions'].forEach(function (key) {
+    ['member', 'contribution'].forEach(function (key) {
       var th = el('th', null, L.columns[key]);
       th.scope = 'col';
       head.appendChild(th);
@@ -106,29 +112,30 @@
       name.scope = 'row';
       tr.appendChild(name);
 
-      var role = el('td');
-      role.appendChild(el('strong', null, person.role));
+      var cell = el('td');
+      cell.appendChild(el('strong', null, person.role));
       var assigned = el('p', 'contrib__assigned');
       assigned.appendChild(el('span', 'contrib__label', L.assignedLabel + ' '));
       assigned.appendChild(document.createTextNode(person.assigned));
-      role.appendChild(assigned);
-      tr.appendChild(role);
-
-      var did = el('td');
-      if (filled && filled[person.member]) {
-        did.textContent = filled[person.member];
-      } else {
-        did.appendChild(Sim.ui.pending(isPending(content.contributions) ? content.contributions.ref : 'Member contributions'));
-      }
-      tr.appendChild(did);
+      cell.appendChild(assigned);
+      // What each member actually did (P10.6) goes in the same cell once filled.
+      if (filled && filled[person.member]) cell.appendChild(el('p', 'contrib__did', filled[person.member]));
+      tr.appendChild(cell);
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
     wrap.appendChild(table);
     s.appendChild(wrap);
 
-    var names = el('p', 'refs__intro');
+    // Until P10.6 arrives, one pending note under the table instead of a
+    // pending box in every row.
+    if (!filled) {
+      var note = el('p', 'refs__intro');
+      note.appendChild(Sim.ui.pending(isPending(content.contributions) ? content.contributions.ref : 'Member contributions'));
+      s.appendChild(note);
+    }
     if (isPending(content.members)) {
+      var names = el('p', 'refs__intro');
       names.appendChild(document.createTextNode('Full names: '));
       names.appendChild(Sim.ui.pending(content.members.ref));
       s.appendChild(names);
@@ -138,7 +145,13 @@
 
   var root = document.getElementById('refs-root');
   if (!root) return;
-  root.appendChild(buildReferences());
-  root.appendChild(buildAiUse());
-  root.appendChild(buildContributions());
+  // README D24: references on the left; AI use and Who did what on the right.
+  root.className = 'refs__layout';
+  var main = el('div', 'refs__main');
+  main.appendChild(buildReferences());
+  var side = el('div', 'refs__side');
+  side.appendChild(buildAiUse());
+  side.appendChild(buildContributions());
+  root.appendChild(main);
+  root.appendChild(side);
 })();

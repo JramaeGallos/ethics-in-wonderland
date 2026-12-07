@@ -65,7 +65,7 @@
     return frame;
   }
 
-  // P6.1 Hero
+  // P6.1 Hero (the video moved to the bottom of the page in P11.7, D24)
   function buildHero(h1) {
     var hero = el('section', 'hero');
     hero.setAttribute('aria-labelledby', 'home-title');
@@ -93,9 +93,6 @@
     text.appendChild(p);
 
     hero.appendChild(text);
-    var media = el('div', 'hero__media');
-    media.appendChild(buildVideo());
-    hero.appendChild(media);
     return hero;
   }
 
@@ -112,28 +109,37 @@
     return list;
   }
 
-  // P6.2 Scenario content
+  /* Splits a fact at "Source:" / "Sources:" into [fact, source]. A fact with
+     its sources written inline has no split, and fills both columns. */
+  function splitFact(text) {
+    var m = String(text).match(/^(.*?)\s*(Sources?:\s*.*)$/);
+    return m ? [m[1], m[2].replace(/^Sources?:\s*/, '')] : [text, null];
+  }
+
+  // P6.2 Scenario content, laid out per README D24 (P11.7)
   function buildSections() {
     var frag = document.createDocumentFragment();
 
     var scenario = section('scenario', L.scenarioTitle);
-    home.scenario.forEach(function (para) { scenario.appendChild(el('p', null, para)); });
+    var cols = el('div', 'home__cols');
+    home.scenario.forEach(function (para) { cols.appendChild(el('p', null, para)); });
+    scenario.appendChild(cols);
     frag.appendChild(scenario);
 
     var why = section('why', L.whyTitle);
-    var whyList = el('ul', 'home__list');
+    var whyList = el('ul', 'why-grid');
     home.whyItMatters.forEach(function (item) {
-      var li = el('li');
-      li.appendChild(el('strong', null, item.lead));
-      li.appendChild(document.createTextNode(' ' + item.text));
+      var li = el('li', 'why-card');
+      li.appendChild(el('strong', 'why-card__lead', item.lead));
+      li.appendChild(el('span', 'why-card__text', item.text));
       whyList.appendChild(li);
     });
     why.appendChild(whyList);
     frag.appendChild(why);
 
     var who = section('stakeholders', L.stakeholdersTitle);
-    var whoList = el('ul', 'home__list');
-    home.stakeholders.forEach(function (text) { whoList.appendChild(el('li', null, text)); });
+    var whoList = el('ul', 'stake-grid');
+    home.stakeholders.forEach(function (text) { whoList.appendChild(el('li', 'stake-card', text)); });
     who.appendChild(whoList);
     frag.appendChild(who);
 
@@ -142,17 +148,40 @@
     frag.appendChild(how);
 
     var facts = section('facts', L.factsTitle);
-    var factList = el('ol', 'home__list facts');
-    home.facts.forEach(function (fact) {
-      var li = el('li', null, fact.text);
-      if (fact.verify) {
-        li.appendChild(document.createTextNode(' '));
-        li.appendChild(el('span', 'flag', L.verifyFlag));
-      }
-      factList.appendChild(li);
+    var wrap = el('div', 'table-scroll');
+    var table = el('table', 'facts-table');
+    var thead = el('thead');
+    var hr = el('tr');
+    [L.factColumn, L.sourceColumn].forEach(function (t) {
+      var th = el('th', null, t);
+      th.scope = 'col';
+      hr.appendChild(th);
     });
-    facts.appendChild(factList);
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    home.facts.forEach(function (fact) {
+      var parts = splitFact(fact.text);
+      var tr = el('tr');
+      var f = el('td', 'facts-table__fact', parts[0]);
+      if (parts[1] == null) f.colSpan = 2;
+      f.setAttribute('data-label', L.factColumn);
+      tr.appendChild(f);
+      if (parts[1] != null) {
+        var src = el('td', 'facts-table__source', parts[1]);
+        src.setAttribute('data-label', L.sourceColumn);
+        tr.appendChild(src);
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    facts.appendChild(wrap);
     frag.appendChild(facts);
+
+    var video = section('video', L.videoTitle);
+    video.appendChild(buildVideo());
+    frag.appendChild(video);
 
     return frag;
   }
@@ -166,6 +195,6 @@
     root.appendChild(buildSections());
   }
 
-  Sim.home = { youTubeId: youTubeId };
+  Sim.home = { youTubeId: youTubeId, splitFact: splitFact };
   build();
 })();
