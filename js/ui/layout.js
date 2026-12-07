@@ -18,7 +18,7 @@
   var SHELL = {
     siteName: 'An Ethical Simulator for AI-Assisted Teacher Recruitment', // README D9
     groupName: 'Ethics in Wonderland', // README D11
-    namesRef: 'README D11', // the 5 full names are still to come (P10.3)
+    namesRef: 'README D11', // shown only if site-content.js has no names yet
     nav: [ // README D10
       { page: 'home', href: 'index.html', label: 'Home' },
       { page: 'simulator', href: 'simulator.html', label: 'Simulator' },
@@ -86,7 +86,14 @@
     var group = el('p', 'site-footer__group');
     group.appendChild(el('strong', null, SHELL.groupName));
     group.appendChild(document.createTextNode(' · '));
-    group.appendChild(pending(SHELL.namesRef));
+    // The 5 full names come from js/data/site-content.js (README D11).
+    var c = Sim.data && Sim.data.siteContent;
+    var names = c && c.members;
+    if (Array.isArray(names)) {
+      group.appendChild(document.createTextNode(names.join(' · ')));
+    } else {
+      group.appendChild(pending(names && names.ref ? names.ref : SHELL.namesRef));
+    }
     inner.appendChild(group);
     inner.appendChild(el('p', 'site-footer__note', SHELL.disclaimer));
     footer.appendChild(inner);

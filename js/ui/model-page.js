@@ -9,17 +9,17 @@
   var engine = Sim.engine;
   var content = data.siteContent;
 
-  // Page wording. The calculation steps restate README 3.1–3.5, F1 and F3.
+  // Page wording. The calculation steps restate README 3.1–3.5 and F4.
   var UI = {
     calcTitle: 'The indicator calculation',
     calcIntro:
       'Each of the 7 indicators gets a score from your 8 decisions. All scores and points are ' +
       'hypothetical values set by the group to illustrate trade-offs.',
     calcSteps: [
-      'Every indicator starts at 0.',
+      'Every indicator starts at a baseline of 50.',
       'Each selected option adds its points from the scoring matrix below. A blank cell adds 0.',
       'The points of every active interaction are added together, then applied once.',
-      'A total below −100 is shown as −100. There is no upper limit, so a total above 100 is shown as it is.'
+      'Scores stay on a 0–100 scale: a total below 0 is shown as 0, and a total above 100 is shown as 100.'
     ],
     exampleTitle: 'Worked example',
     // The default settings (README D7) with strictness changed to Strict.
@@ -28,9 +28,10 @@
     exampleIntro: 'The default settings, with Screening strictness changed to Strict. Computed live by the simulator’s engine.',
     start: 'Start',
     interactionRow: 'Interaction',
-    floorRow: 'Floor at −100',
-    floorApplied: 'raised to −100',
-    floorNone: 'not needed',
+    clampRow: 'Keep within 0–100',
+    clampLow: 'raised to 0',
+    clampHigh: 'lowered to 100',
+    clampNone: 'not needed',
     allScores: 'All seven scores for these settings:',
     tryIt: 'Try other settings in the Simulator',
 
@@ -67,19 +68,28 @@
     conditionsCol: 'Conditions',
     actionCol: 'System action',
     profilesTitle: 'Profile-specific logic',
-    pendingTitle: 'Rules still to be decided',
-    pendingIntro: 'Until these are decided, the simulator shows the screening result as pending.',
-    pendingRules: [
-      ['README 5.1', 'Qualification, experience and competency scores for Applicants A, B and C'],
-      ['README 5.2', 'How each criteria emphasis option weights those scores'],
-      ['README 5.3', 'Which interactions force Human Review'],
-      ['README 5.4', 'What happens to a review-band score under Fully automated'],
-      ['README 5.5', 'What Review all and Review flagged change in the result'],
-      ['README 5.6', 'When the model-confidence, data-quality and evidence flags trigger'],
-      ['README 5.7', 'Whether each applicant passes the LET gate'],
-      ['README 5.8', 'Applicant C under Standardized assessment only'],
-      ['README 5.9', 'Applicant A’s notice when Explanation is Result only']
+    weightsCaption: 'Criteria emphasis weights (Screening Logic §IV.D.a)',
+    weightsCol: 'Criteria emphasis',
+    domains: { qualification: 'Qualifications', experience: 'Experience', competency: 'Competencies' },
+    weightsNote: 'Screening score = the weighted sum of the applicant’s evidence ratings (out of 100), kept to two decimals.',
+    decidedTitle: 'Rules the group decided where the tab is silent',
+    decidedIntro: 'Screening Logic does not cover these cases, so the group decided them (README §5):',
+    decidedRules: [
+      ['README 5.3', 'Interaction 2 (Experience-heavy + Strict) changes a Do Not Proceed result to Human Review for Applicant A only, with a notice that experience weighting caused the score drop. No other interaction changes the result.'],
+      ['README 5.4', 'Under Fully automated, an application that needs Human Review still gets it: “fully automated” means no routine review, not that safeguards switch off.'],
+      ['README 5.5', 'Review flagged sends the same cases to a reviewer (review band or a safeguard). Review all keeps the recommendation and notes that a person reviews every application.'],
+      ['README 5.6', 'No data-quality, model-confidence or evidence flag triggers for Applicants A, B or C.'],
+      ['README 5.7', 'All three applicants pass the RA 1080 / LET gate.'],
+      ['README 5.8, F6', 'Under Standardized assessment only, Applicant C’s accommodation request forces Human Review under every criteria emphasis. With Reasonable accommodations on request, C is scored normally.'],
+      ['README 5.9', 'Applicant A’s notice is shown under every Explanation setting, including Result only.']
     ],
+    examplesTitle: 'Worked examples (Screening Logic §IV.D.c), recomputed live',
+    examplesCaption: 'Worked examples: the tab’s result next to the simulator’s',
+    exApplicant: 'Applicant',
+    exSettings: 'Settings',
+    exTab: 'Tab: score and result',
+    exSim: 'Simulator: score and result',
+    exOther: 'Other settings are the defaults.',
 
     frameworksTitle: 'Ethical frameworks',
     assumptionsTitle: 'Model assumptions',
@@ -183,7 +193,8 @@
       var p = x.points[ind.id];
       if (p !== undefined) row(UI.interactionRow + ' ' + x.id + ': ' + x.condition, signed(p));
     });
-    row(UI.floorRow, r.raw[ind.id] < engine.FLOOR ? UI.floorApplied : UI.floorNone, 'calc__zero');
+    var rawV = r.raw[ind.id];
+    row(UI.clampRow, rawV < engine.MIN ? UI.clampLow : rawV > engine.MAX ? UI.clampHigh : UI.clampNone, 'calc__zero');
     row(ind.fullName, plain(r.scores[ind.id]), 'calc__total');
     table.appendChild(tbody);
     box.appendChild(table);
@@ -423,7 +434,7 @@
       strict.options.forEach(function (opt) {
         var t = sc.thresholds[opt.id];
         var text = o.id === 'proceed' ? '≥ ' + t.proceed
-          : o.id === 'review' ? t.reviewMin + '–' + (t.proceed - 1)
+          : o.id === 'review' ? t.reviewMin + '–' + (t.proceed - 0.1).toFixed(1)
           : '< ' + t.reviewMin;
         tr.appendChild(el('td', 'outcomes__num', text));
       });
@@ -444,17 +455,90 @@
     });
     s.appendChild(ul);
 
-    s.appendChild(el('h3', 'model__h3', UI.pendingTitle));
-    s.appendChild(el('p', null, UI.pendingIntro));
-    var pl = el('ul', 'pending-list');
-    UI.pendingRules.forEach(function (p) {
+    s.appendChild(buildWeights(sc));
+
+    s.appendChild(el('h3', 'model__h3', UI.decidedTitle));
+    s.appendChild(el('p', null, UI.decidedIntro));
+    var dl = el('ul', 'decided-list');
+    UI.decidedRules.forEach(function (r) {
       var li = el('li');
-      li.appendChild(Sim.ui.pending(p[0]));
-      li.appendChild(document.createTextNode(' ' + p[1]));
-      pl.appendChild(li);
+      li.appendChild(el('strong', null, r[0] + ': '));
+      li.appendChild(document.createTextNode(r[1]));
+      dl.appendChild(li);
     });
-    s.appendChild(pl);
+    s.appendChild(dl);
+
+    s.appendChild(el('h3', 'model__h3', UI.examplesTitle));
+    s.appendChild(buildExamples(sc));
     return s;
+  }
+
+  function tableShell(caption) {
+    var wrap = el('div', 'table-scroll');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', caption);
+    var table = el('table', 'outcomes');
+    table.appendChild(el('caption', null, caption));
+    wrap.appendChild(table);
+    return { wrap: wrap, table: table };
+  }
+
+  function headRow(table, labels) {
+    var thead = el('thead');
+    var tr = el('tr');
+    labels.forEach(function (l) { var th = el('th', null, l); th.setAttribute('scope', 'col'); tr.appendChild(th); });
+    thead.appendChild(tr);
+    table.appendChild(thead);
+  }
+
+  function buildWeights(sc) {
+    var crit = data.variables.filter(function (v) { return v.id === 'criteria'; })[0];
+    var keys = Object.keys(UI.domains);
+    var t = tableShell(UI.weightsCaption);
+    headRow(t.table, [UI.weightsCol].concat(keys.map(function (k) { return UI.domains[k]; })));
+    var tbody = el('tbody');
+    crit.options.forEach(function (o) {
+      var tr = el('tr');
+      var th = el('th', null, o.label);
+      th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      keys.forEach(function (k) { tr.appendChild(el('td', 'outcomes__num', Math.round(sc.weights[o.id][k] * 100) + '%')); });
+      tbody.appendChild(tr);
+    });
+    t.table.appendChild(tbody);
+    var frag = document.createDocumentFragment();
+    frag.appendChild(t.wrap);
+    frag.appendChild(el('p', null, UI.weightsNote));
+    return frag;
+  }
+
+  function buildExamples(sc) {
+    var t = tableShell(UI.examplesCaption);
+    headRow(t.table, [UI.exApplicant, UI.exSettings, UI.exTab, UI.exSim]);
+    var tbody = el('tbody');
+    var outcomeName = function (id) { return sc.outcomes.filter(function (o) { return o.id === id; })[0].name; };
+    sc.examples.forEach(function (x) {
+      var sel = engine.defaultSelection();
+      Object.keys(x.settings).forEach(function (k) { sel[k] = x.settings[k]; });
+      var r = engine.computeScreening(sel, x.applicant);
+      var tr = el('tr');
+      var th = el('th', null, x.applicant);
+      th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      tr.appendChild(el('td', null, Object.keys(x.settings).map(function (k) {
+        var v = data.variables.filter(function (vv) { return vv.id === k; })[0];
+        return optionLabel(v, x.settings[k]);
+      }).join(' + ')));
+      tr.appendChild(el('td', null, x.score + ' · ' + outcomeName(x.outcome)));
+      tr.appendChild(el('td', null, r.status === 'ok' ? r.score + ' · ' + r.outcome.name : 'Pending'));
+      tbody.appendChild(tr);
+    });
+    t.table.appendChild(tbody);
+    var frag = document.createDocumentFragment();
+    frag.appendChild(t.wrap);
+    frag.appendChild(el('p', null, UI.exOther));
+    return frag;
   }
 
   // ---------- P5.6 frameworks, assumptions, limitations ------------------

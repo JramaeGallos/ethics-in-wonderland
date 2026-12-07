@@ -8,7 +8,6 @@
  *                to fill (P10.7).
  *   frameworks, assumptions, limitations, conclusion   Ethical Analysis.
  * Pending (pending pattern; see DEVELOPMENT.md):
- *   members      README D11 (5 full names, P10.3)
  *   video        YouTube link (P10.5)
  *   aiUse        AI-use declaration (P10.6)
  *   contributions  member contributions (P10.3, P10.6)
@@ -23,7 +22,15 @@
 
   var content = {
     groupName: 'Ethics in Wonderland',
-    members: pending('README D11'),
+    // README D11: the 5 full names, shown as "First M. Surname", alphabetical
+    // by surname (footer, Home, Contributions).
+    members: [
+      'Lovelle P. Aguirre',
+      'Abigail Joyce P. Bailon',
+      'Leiz Isobelle L. Castor',
+      'Jramae A. Gallos',
+      'Maria Rachel M. Saluna'
+    ],
 
     home: {
       // Page wording for Home (P6). Headings follow Proposal §7; the button and
@@ -247,38 +254,38 @@
       assignedLabel: 'Assigned:'
     },
 
-    // Individual assignments (spec p. 2), as planned. First names as the spec
-    // gives them; full names are README D11. What each member actually did is
+    // Individual assignments (spec p. 2), as planned. The spec gives first
+    // names (Rachel, Abi, Leiz, Lovelle, Jramae); full names are README D11. What each member actually did is
     // `contributions` above (P10.3, P10.6).
     team: [
       {
-        member: 'Rachel',
+        member: 'Maria Rachel M. Saluna',
         role: 'Project Proposal & Research',
         assigned: 'Draft project proposal; verify DepEd policies and gather credible references; prepare Home page content.'
       },
       {
-        member: 'Abi',
+        member: 'Abigail Joyce P. Bailon',
         role: 'Screening Logic',
         assigned:
           'Translate the eight proposed decision variables into detailed rules, define how applicant profiles are ' +
           'evaluated, and establish screening outcomes.'
       },
       {
-        member: 'Leiz',
+        member: 'Leiz Isobelle L. Castor',
         role: 'Scoring & Dashboard',
         assigned:
           'Develop the scoring formulas and weights for the six consequence indicators; prepare the scoring matrix ' +
           'and dashboard specifications.'
       },
       {
-        member: 'Lovelle',
+        member: 'Lovelle P. Aguirre',
         role: 'Ethical Analysis & Documentation',
         assigned:
           'Develop the detailed calculations and explanations for the six proposed interactions; document ethical ' +
           'justifications, assumptions, limitations, and AI use.'
       },
       {
-        member: 'Jramae',
+        member: 'Jramae A. Gallos',
         role: 'Website Development & Integration',
         assigned:
           'Design and build the four pages, implement the simulator, integrate everyone\'s work, and deploy the ' +

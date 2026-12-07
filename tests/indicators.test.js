@@ -129,11 +129,12 @@ test('stacking adds up: interactions 1 + 2 + 5a on Fairness', () => {
   const r = engine.computeIndicators(s);
   assert.deepEqual(r.firedInteractions.map((x) => x.id).sort(), ['1', '2', '5a']);
   assert.equal(r.interactionTotals.fairness, -10 + -10 + -15);
-  // Matrix: Experience-heavy -10, Strict -5, Fully automated -5, Standardized +20, None -10 = -10
-  assert.equal(r.scores.fairness, -10 + -35);
+  // Baseline 50; matrix: Experience-heavy -10, Strict -5, Fully automated -5, Standardized +20, None -10 = -10
+  assert.equal(r.raw.fairness, 50 - 10 - 35);
+  assert.equal(r.scores.fairness, 5);
 });
 
-// Tiny fixture model for the floor and the missing upper limit.
+// Tiny fixture model for the 0–100 clamp (README 3.2, F4).
 function fixture(points) {
   return {
     indicators: [{ id: 'x', name: 'X' }],
@@ -143,16 +144,31 @@ function fixture(points) {
   };
 }
 
-test('the -100 floor: a total below -100 shows as -100', () => {
-  const r = engine.computeIndicators({ v: 'a' }, fixture(-60));
-  assert.equal(r.raw.x, -120);
-  assert.equal(r.scores.x, -100);
-  assert.equal(engine.computeIndicators({ v: 'a' }, fixture(-50)).scores.x, -100);
-  assert.equal(engine.computeIndicators({ v: 'a' }, fixture(-40)).scores.x, -80);
+test('every indicator starts at the baseline of 50', () => {
+  assert.equal(engine.START, 50);
+  assert.equal(engine.computeIndicators({ v: 'b' }, fixture(-60)).scores.x, 50);
 });
 
-test('no upper limit: a total above 100 shows as it is', () => {
-  assert.equal(engine.computeIndicators({ v: 'a' }, fixture(70)).scores.x, 140);
+test('clamp at 0: a total below 0 shows as 0', () => {
+  const r = engine.computeIndicators({ v: 'a' }, fixture(-30));
+  assert.equal(r.raw.x, -10);
+  assert.equal(r.scores.x, 0);
+  assert.equal(engine.computeIndicators({ v: 'a' }, fixture(-25)).scores.x, 0);
+  assert.equal(engine.computeIndicators({ v: 'a' }, fixture(-20)).scores.x, 10);
+});
+
+test('clamp at 100: a total above 100 shows as 100', () => {
+  const r = engine.computeIndicators({ v: 'a' }, fixture(30));
+  assert.equal(r.raw.x, 110);
+  assert.equal(r.scores.x, 100);
+  assert.equal(engine.computeIndicators({ v: 'a' }, fixture(25)).scores.x, 100);
+  assert.equal(engine.computeIndicators({ v: 'a' }, fixture(20)).scores.x, 90);
+});
+
+test('all 2,592 selections stay within 0–100', () => {
+  for (const s of allSelections()) {
+    for (const v of Object.values(engine.computeIndicators(s).scores)) assert.ok(v >= 0 && v <= 100);
+  }
 });
 
 test('the default selection (D7) gives the hand-computed scores', () => {
@@ -164,13 +180,13 @@ test('the default selection (D7) gives the hand-computed scores', () => {
   const r = engine.computeIndicators(d);
   assert.deepEqual(r.firedInteractions, []);
   assert.deepEqual(r.scores, {
-    fairness: 15 - 15 - 5 + 20 - 10,                // 5
-    accountability: -20 - 15 + 0,                    // -35
-    inclusivity: 5 - 5 - 10,                         // -10
-    transparency: -25,                               // -25
-    sustainability: -5 + 10 + 0 - 5,                 // 0
-    dataPrivacy: 0 + 0 + 25,                         // 25
-    workerWellbeing: -5 + 10 + 0 + 20 + 0 + 10 + 15  // 50
+    fairness: 50 + 15 - 15 - 5 + 20 - 10,                // 55
+    accountability: 50 - 20 - 15 + 0,                    // 15
+    inclusivity: 50 + 5 - 5 - 10,                        // 40
+    transparency: 50 - 25,                               // 25
+    sustainability: 50 - 5 + 10 + 0 - 5,                 // 50
+    dataPrivacy: 50 + 0 + 0 + 25,                        // 75
+    workerWellbeing: 50 - 5 + 10 + 0 + 20 + 0 + 10 + 15  // 100 (exactly at the cap)
   });
 });
 

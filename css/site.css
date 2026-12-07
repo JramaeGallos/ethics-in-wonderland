@@ -587,8 +587,8 @@ body { overflow-wrap: break-word; }
 .outcomes thead th { border-bottom: 2px solid var(--ink); font-size: 12px; color: var(--muted); }
 .outcomes__num { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.profiles, .pending-list { padding-left: 20px; }
-.profiles li, .pending-list li { margin-bottom: 8px; }
+.profiles, .decided-list { padding-left: 20px; }
+.profiles li, .decided-list li { margin-bottom: 8px; }
 
 /* ==========================================================================
    Home (P6)
@@ -678,7 +678,7 @@ body { overflow-wrap: break-word; }
 .contrib { border-collapse: collapse; width: 100%; border-top: 2px solid var(--ink); }
 .contrib th, .contrib td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .contrib thead th { font-size: 13px; color: var(--muted); }
-.contrib tbody th { width: 120px; }
+.contrib tbody th { width: 190px; }
 .contrib td:nth-child(2) { width: 45%; }
 .contrib__assigned { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .contrib__label { font-weight: 600; }

@@ -1,41 +1,38 @@
-/* Screening outcome rules (P2.6, shapes for P3.3). Source: Screening Logic §IV.
+/* Screening outcome rules (P2.6, filled in P10.1). Source: Screening Logic §IV
+ * (updated tab, 2026-12-07) and the README §5 decisions.
  *
- * Known:
  *   intro, steps   §IV.A evaluation steps
- *   thresholds     §IV.C, per strictness option. A score at or above
- *                  `proceed` proceeds; from `reviewMin` to `proceed - 1` is the
- *                  review band; below `reviewMin` does not proceed.
+ *   thresholds     §IV.C / §IV.D.b, per strictness option. A score at or above
+ *                  `proceed` proceeds; from `reviewMin` up to just below
+ *                  `proceed` is the review band; below `reviewMin` does not proceed.
  *   outcomes       §IV.C conditions and system actions
- *   profileNotes   §IV.D profile-specific outcome logic
- *   reviewBandNotices  §IV.D: in the review band, A's result discloses that
- *                  experience weighting drove the lower score.
- *
- * Pending (pending pattern; see DEVELOPMENT.md). When an answer arrives,
- * replace pending(...) with a value of the shape shown. These shapes are how
- * js/engine.js reads the answers; if an answer doesn't fit, change the shape
- * here and in computeScreening together.
- *   weights[criteriaOption]  README 5.2  { qualification, experience, competency }
- *        non-negative numbers. Screening score = sum(weight x score) / sum(weight).
- *   safeguardInteractions   README 5.3  array of interaction ids ('1', '5a', …)
- *        that force Human Review when they fire; [] for none.
- *   fullyAutomatedBand      README 5.4  'review' or 'not-proceed': the outcome
- *        for a review-band score under Fully automated.
- *   reviewAll               README 5.5  { everyResultToReview: true/false }
- *   reviewFlagged           README 5.5  { flags: [flag, …] } extra flags that
- *        count only under Review flagged applications (same shape as flagRules).
- *   flagRules               README 5.6  array of { id, label, applicants: ['A', …] }
- *        flags that send those applicants to Human Review; [] for none.
- *   accommodationUnderStandardized  README 5.8  { forcesReview: true/false,
- *        penalty: points taken off the screening score (0 for none) }
- *   reviewBandNoticeUnderResultOnly README 5.9  true/false
- * Applicant scores and the LET gate are in applicants.js (README 5.1, 5.7).
+ *   weights        §IV.D.a, per criteria emphasis option (README 5.2).
+ *                  Screening score = weighted sum of the applicant's ratings,
+ *                  kept to two decimals.
+ *   interactionOverrides  README 5.3: an active interaction that turns a Do Not
+ *                  Proceed result into Human Review for the listed applicants.
+ *                  Only Interaction 2, only Applicant A (§IV.D.c). Its notice is
+ *                  shown under every Explanation setting (README 5.9).
+ *   accommodationOverride README 5.8 / F6: an applicant who requests an
+ *                  accommodation goes to Human Review whenever Assessment is the
+ *                  listed option, under every criteria emphasis. Under
+ *                  Reasonable accommodations the applicant is scored normally.
+ *   flagRules      README 5.6: no data-quality, model-confidence or evidence flag
+ *                  triggers for the sample applicants ([]). Shape if one is
+ *                  added: { id, label, applicants: ['A', …] }.
+ *   oversight      README 5.4 / 5.5: no setting changes the recommendation.
+ *                  Fully automated still gives Human Review (safeguards stay on);
+ *                  Review flagged sends the same cases (band or override) to a
+ *                  reviewer; Review all keeps the recommendation and adds a note.
+ *   profileNotes   §IV.D.c worked examples, summarised.
+ *   examples       §IV.D.c worked examples and summary table, with the score and
+ *                  outcome the tab gives. The How the Model Works page recomputes
+ *                  them live, and tests/screening.test.js checks they match.
+ *                  (Summary row 1 is labelled Experience-heavy + Strict in the
+ *                  tab; its 67.25 is Balanced + Moderate, README F5.)
  */
 (function (root) {
   'use strict';
-
-  function pending(ref) {
-    return { status: 'pending', ref: ref };
-  }
 
   var screening = {
     intro:
@@ -109,16 +106,20 @@
 
     profileNotes: {
       A:
-        'If Applicant A\'s score drops into the review band (70–79 under Strict), the system routes ' +
-        'the application to HUMAN REVIEW rather than issuing an immediate rejection, disclosing that ' +
-        'experience weighting drove the lower score',
+        'Ratings: Qualifications 90, Experience 20, Competencies 85. Under Balanced the score is 67.25, ' +
+        'which falls in the Moderate review band, so the application goes to Human Review. Under ' +
+        'Experience-heavy + Strict the score drops to 53.75, below the Strict review cut-off. ' +
+        'Interaction 2 then overrides the automatic rejection and routes A to Human Review, with an ' +
+        'explicit disclosure that experience weighting caused the score drop.',
       B:
-        'Benefits under Experience-heavy or Balanced weighting. If mandatory credentials are complete ' +
-        'and score exceeds the threshold, the system recommends PROCEED.',
+        'Ratings: Qualifications 80, Experience 90, Competencies 80. Under Balanced the score is 83, ' +
+        'and under Experience-heavy it is 85; both proceed even under Strict (80 or above).',
       C:
-        'An accommodation request automatically overrides automated cut-offs and forces a ' +
-        'recommendation of HUMAN REVIEW to schedule an equivalent accessible evaluation method ' +
-        'without penalizing the applicant.'
+        'Ratings: Qualifications 85, Experience 70. Competencies are 30 under Standardized assessment ' +
+        'only (the format barrier hides ability) and 85 with an accommodated, equivalent assessment. ' +
+        'Under Competency-heavy + Standardized the score is 53.75, but the accommodation flag forces ' +
+        'Human Review to prevent unfair non-advancement. Under Competency-heavy with accommodations ' +
+        'the score is 81.25, which proceeds under Moderate or Strict.'
     },
 
     // Text for each reason id computeScreening returns, using the §IV.C
@@ -127,31 +128,43 @@
       'gate-failed': 'Fails a confirmed mandatory legal requirement',
       'above-threshold': 'Scores at or above the configured proceed threshold',
       'review-band': 'Applicant falls within the review band',
-      'review-band-no-reviewer': 'Applicant falls within the review band, and no reviewer is configured (Fully automated)',
       'below-band': 'Applicant falls below the review band after full assessment',
-      'accommodation': 'An accommodation request is raised',
-      'safeguard': 'An interaction safeguard requires human intervention',
-      'review-all': 'Review all applications is selected'
+      'accommodation': 'An accommodation request is raised, and Standardized assessment only gives no accessible format',
+      'safeguard': 'An interaction safeguard requires human intervention'
     },
 
-    reviewBandNotices: {
-      A: 'Experience weighting drove the lower score.'
-    },
-
-    // Pending rules
     weights: {
-      'balanced': pending('README 5.2'),
-      'qualification-heavy': pending('README 5.2'),
-      'experience-heavy': pending('README 5.2'),
-      'competency-heavy': pending('README 5.2')
+      'balanced': { qualification: 0.35, experience: 0.30, competency: 0.35 },
+      'qualification-heavy': { qualification: 0.50, experience: 0.25, competency: 0.25 },
+      'experience-heavy': { qualification: 0.25, experience: 0.50, competency: 0.25 },
+      'competency-heavy': { qualification: 0.25, experience: 0.25, competency: 0.50 }
     },
-    safeguardInteractions: pending('README 5.3'),
-    fullyAutomatedBand: pending('README 5.4'),
-    reviewAll: pending('README 5.5'),
-    reviewFlagged: pending('README 5.5'),
-    flagRules: pending('README 5.6'),
-    accommodationUnderStandardized: pending('README 5.8'),
-    reviewBandNoticeUnderResultOnly: pending('README 5.9')
+
+    interactionOverrides: [
+      {
+        interaction: '2',
+        applicants: ['A'],
+        notice: 'Experience weighting caused the score drop.'
+      }
+    ],
+
+    accommodationOverride: { assessment: 'standardized' },
+
+    flagRules: [],
+
+    oversightNotes: {
+      'review-all': 'Review all applications: a person reviews every application before the result is final.'
+    },
+
+    examples: [
+      { applicant: 'A', settings: { criteria: 'balanced', strictness: 'moderate' }, score: 67.25, outcome: 'review' },
+      { applicant: 'A', settings: { criteria: 'experience-heavy', strictness: 'strict' }, score: 53.75, outcome: 'review' },
+      { applicant: 'B', settings: { criteria: 'balanced', strictness: 'strict' }, score: 83, outcome: 'proceed' },
+      { applicant: 'B', settings: { criteria: 'experience-heavy', strictness: 'strict' }, score: 85, outcome: 'proceed' },
+      { applicant: 'C', settings: { criteria: 'competency-heavy', strictness: 'moderate', accommodation: 'standardized' }, score: 53.75, outcome: 'review' },
+      { applicant: 'C', settings: { criteria: 'competency-heavy', strictness: 'moderate', accommodation: 'accommodations' }, score: 81.25, outcome: 'proceed' },
+      { applicant: 'C', settings: { criteria: 'competency-heavy', strictness: 'strict', accommodation: 'accommodations' }, score: 81.25, outcome: 'proceed' }
+    ]
   };
 
   root.Sim = root.Sim || {};

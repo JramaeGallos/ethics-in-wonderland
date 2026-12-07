@@ -14,7 +14,10 @@
   // Page labels, from Design 3 (README D1, D6).
   var UI = {
     applicantHeading: 'Choose the applicant file',
-    profileLabel: 'Profile details',
+    profileLabel: 'Evidence ratings, out of 100',
+    ratingNames: { qualification: 'Qualifications', experience: 'Experience', competency: 'Competencies' },
+    ratingUnder: 'under',
+    ratingNow: 'now',
     resultHeading: 'Screening result',
     resultPendingText: 'The screening result can’t be computed until these decisions are made:',
     scorecardHeading: 'Scorecard',
@@ -109,6 +112,24 @@
 
   // ---------- applicant picker (P4.2) ------------------------------------
 
+  /* README 5.10: the profile is the applicant's §IV.D.c evidence ratings. A
+     rating that depends on the Assessment accommodation option lists both
+     values and marks the one the current setting uses. */
+  function profileText(a) {
+    var acc = data.variables.filter(function (v) { return v.id === 'accommodation'; })[0];
+    return Object.keys(UI.ratingNames).map(function (k) {
+      var v = a.scores[k];
+      if (engine.isPending(v)) return UI.ratingNames[k] + ' ' + 'pending';
+      if (v && typeof v === 'object') {
+        return UI.ratingNames[k] + ' ' + acc.options.map(function (o) {
+          return v[o.id] + ' ' + UI.ratingUnder + ' ' + o.label +
+            (state.selection.accommodation === o.id ? ' (' + UI.ratingNow + ')' : '');
+        }).join(', ');
+      }
+      return UI.ratingNames[k] + ' ' + v;
+    }).join(' · ');
+  }
+
   var applicantButtons = {};
   var profileSlot;
 
@@ -145,7 +166,7 @@
     var a = applicantById(state.applicant);
     clear(profileSlot);
     profileSlot.appendChild(el('span', 'block__label', UI.profileLabel + ' (' + a.name + '): '));
-    profileSlot.appendChild(textOrPending(a.profile));
+    profileSlot.appendChild(document.createTextNode(profileText(a)));
   }
 
   // ---------- decision groups (P4.3) -------------------------------------
@@ -206,7 +227,7 @@
     if (result.score != null) {
       container.appendChild(el('p', 'result__text',
         'Screening score ' + result.score + ' (proceed at ' + result.threshold.proceed +
-        ', review band ' + result.threshold.reviewMin + '–' + (result.threshold.proceed - 1) + ')'));
+        ', review band ' + result.threshold.reviewMin + '–' + (result.threshold.proceed - 0.1).toFixed(1) + ')'));
     }
     if (compact) return;
     var reasons = el('ul', 'result__reasons');
@@ -240,9 +261,9 @@
     card.appendChild(el('h2', 'card__title', UI.scorecardHeading));
     var scale = el('div', 'scale');
     scale.setAttribute('aria-hidden', 'true');
-    scale.appendChild(el('span', null, UI.scaleWorse + ' −100'));
-    scale.appendChild(el('span', null, '0'));
-    scale.appendChild(el('span', null, '100 ' + UI.scaleBetter));
+    scale.appendChild(el('span', null, UI.scaleWorse + ' ' + engine.MIN));
+    scale.appendChild(el('span', null, String(engine.START)));
+    scale.appendChild(el('span', null, engine.MAX + ' ' + UI.scaleBetter));
     card.appendChild(scale);
 
     var list = el('ul', 'inds');
@@ -294,11 +315,13 @@
       var r = rows[ind.id];
       var v = result.scores[ind.id];
       r.value.textContent = plain(v);
-      // README D8: centred on 0, -100 to 100; above 100 fills the bar.
-      var half = Math.min(Math.abs(v), 100) / 2;
-      r.fill.style.width = half + '%';
-      r.fill.style.left = v >= 0 ? '50%' : (50 - half) + '%';
-      r.fill.className = 'bar__fill ' + (v >= 0 ? 'bar__fill--good' : 'bar__fill--bad');
+      // README D8: the bar spans 0–100 with its midline at the 50 baseline;
+      // green to the right above 50, red to the left below 50.
+      var span = engine.MAX - engine.MIN;
+      var pos = function (x) { return (x - engine.MIN) / span * 100; };
+      r.fill.style.left = pos(Math.min(v, engine.START)) + '%';
+      r.fill.style.width = Math.abs(pos(v) - pos(engine.START)) + '%';
+      r.fill.className = 'bar__fill ' + (v >= engine.START ? 'bar__fill--good' : 'bar__fill--bad');
 
       if (state.snapshot) {
         r.snap.hidden = false;

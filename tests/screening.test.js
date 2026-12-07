@@ -1,10 +1,8 @@
-/* Screening tests (P3.3). Run from site/: node --test
+/* Screening tests (P3.3, rewritten in P10.1). Run from site/: node --test
  *
- * Part 1 checks the site's own data: while README 5.1–5.9 are undecided,
- * every result is pending and no score or outcome is shown.
- * Part 2 uses FIXTURE values made up for this test only (they are not in the
- * site and are not proposals for the real answers) to check that the
- * gate -> criteria -> safeguards -> outcome flow works once values exist.
+ * Checks the site's own data against Screening Logic §IV (updated tab) and the
+ * README §5 decisions. Expected numbers are worked out by hand here, not read
+ * back from the engine.
  */
 'use strict';
 
@@ -12,18 +10,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const engine = require('../js/engine.js');
-const site = {
-  indicators: require('../js/data/indicators.js'),
-  variables: require('../js/data/variables.js'),
-  matrix: require('../js/data/matrix.js'),
-  interactions: require('../js/data/interactions.js'),
-  applicants: require('../js/data/applicants.js'),
-  screening: require('../js/data/screening.js')
-};
+const variables = require('../js/data/variables.js');
+const applicants = require('../js/data/applicants.js');
+const screening = require('../js/data/screening.js');
 
 function allSelections() {
   let out = [{}];
-  for (const v of site.variables) {
+  for (const v of variables) {
     const next = [];
     for (const s of out) for (const o of v.options) next.push({ ...s, [v.id]: o.id });
     out = next;
@@ -32,160 +25,172 @@ function allSelections() {
 }
 
 const D = engine.defaultSelection();
+const run = (applicant, settings) => engine.computeScreening({ ...D, ...settings }, applicant);
+const reasonIds = (r) => r.reasons.map((x) => x.id);
 
-// ---- Part 1: the real data is pending ----------------------------------
+// Hand-computed screening scores (§IV.D.a weights, §IV.D.c ratings).
+const RATINGS = {
+  A: [90, 20, 85],
+  B: [80, 90, 80],
+  C_standardized: [85, 70, 30],
+  C_accommodations: [85, 70, 85]
+};
+const WEIGHTS = {
+  'balanced': [0.35, 0.30, 0.35],
+  'qualification-heavy': [0.50, 0.25, 0.25],
+  'experience-heavy': [0.25, 0.50, 0.25],
+  'competency-heavy': [0.25, 0.25, 0.50]
+};
+const hand = (r, w) => Math.round((r[0] * w[0] + r[1] * w[1] + r[2] * w[2]) * 100) / 100;
 
-test('default setting: each applicant is pending with the decisions it needs', () => {
-  assert.deepEqual(engine.computeScreening(D, 'A'), {
-    status: 'pending',
-    missing: ['README 5.1', 'README 5.2', 'README 5.4', 'README 5.6', 'README 5.7', 'README 5.9']
-  });
-  assert.deepEqual(engine.computeScreening(D, 'B').missing,
-    ['README 5.1', 'README 5.2', 'README 5.4', 'README 5.6', 'README 5.7']);
-  assert.deepEqual(engine.computeScreening(D, 'C').missing,
-    ['README 5.1', 'README 5.2', 'README 5.4', 'README 5.6', 'README 5.7', 'README 5.8']);
-});
-
-test('missing lists only what the setting reads (5.3 only when an interaction fires, 5.5 only under review)', () => {
-  const s = { ...D, oversight: 'review-all', strictness: 'strict', accommodation: 'accommodations', explanation: 'reasons-given' };
-  assert.deepEqual(engine.computeScreening(s, 'B').missing, ['README 5.1', 'README 5.2', 'README 5.5', 'README 5.6', 'README 5.7']);
-  const fires = { ...D, strictness: 'strict' }; // Interaction 1 fires
-  assert.ok(engine.computeScreening(fires, 'B').missing.includes('README 5.3'));
-});
-
-test('no fake result: every selection and applicant is pending today', () => {
+test('no screening path is pending any more (all 7,776 cases)', () => {
   for (const s of allSelections()) {
     for (const a of ['A', 'B', 'C']) {
       const r = engine.computeScreening(s, a);
-      assert.equal(r.status, 'pending');
-      assert.ok(!('score' in r) && !('outcome' in r));
-      assert.ok(r.missing.length > 0);
+      assert.equal(r.status, 'ok', `${a} ${JSON.stringify(s)}`);
+      assert.ok(['proceed', 'review', 'not-proceed'].includes(r.outcome.id));
     }
   }
 });
 
-// ---- Part 2: fixture data, flow only -------------------------------------
+test('the weights match §IV.D.a and each set adds up to 1', () => {
+  for (const [opt, w] of Object.entries(WEIGHTS)) {
+    const got = screening.weights[opt];
+    assert.deepEqual([got.qualification, got.experience, got.competency], w, opt);
+    assert.ok(Math.abs(w[0] + w[1] + w[2] - 1) < 1e-9, opt);
+  }
+});
 
-function fixture(overrides) {
-  const sc = {
-    ...site.screening,
-    weights: {
-      'balanced': { qualification: 1, experience: 1, competency: 1 },
-      'qualification-heavy': { qualification: 2, experience: 1, competency: 1 },
-      'experience-heavy': { qualification: 1, experience: 2, competency: 1 },
-      'competency-heavy': { qualification: 1, experience: 1, competency: 2 }
-    },
-    safeguardInteractions: [],
-    fullyAutomatedBand: 'review',
-    reviewAll: { everyResultToReview: false },
-    reviewFlagged: { flags: [] },
-    flagRules: [],
-    accommodationUnderStandardized: { forcesReview: true, penalty: 0 },
-    reviewBandNoticeUnderResultOnly: false,
-    ...(overrides.screening || {})
+test('the ratings match §IV.D.c and all three pass the LET gate (README 5.1, 5.7)', () => {
+  const byId = Object.fromEntries(applicants.map((a) => [a.id, a]));
+  assert.deepEqual(byId.A.scores, { qualification: 90, experience: 20, competency: 85 });
+  assert.deepEqual(byId.B.scores, { qualification: 80, experience: 90, competency: 80 });
+  assert.deepEqual(byId.C.scores, {
+    qualification: 85, experience: 70, competency: { standardized: 30, accommodations: 85 }
+  });
+  for (const a of applicants) assert.equal(a.passesLET, true, a.id);
+});
+
+test('every score equals the hand-computed weighted sum (every emphasis, applicant and assessment)', () => {
+  for (const criteria of Object.keys(WEIGHTS)) {
+    for (const accommodation of ['standardized', 'accommodations']) {
+      assert.equal(run('A', { criteria, accommodation }).score, hand(RATINGS.A, WEIGHTS[criteria]));
+      assert.equal(run('B', { criteria, accommodation }).score, hand(RATINGS.B, WEIGHTS[criteria]));
+      assert.equal(run('C', { criteria, accommodation }).score, hand(RATINGS['C_' + accommodation], WEIGHTS[criteria]));
+    }
+  }
+});
+
+test('the §IV.D.c worked examples: scores and outcomes as the tab gives them', () => {
+  const cases = [
+    ['A', { criteria: 'balanced', strictness: 'moderate' }, 67.25, 'review'],
+    ['A', { criteria: 'experience-heavy', strictness: 'strict' }, 53.75, 'review'],
+    ['B', { criteria: 'balanced', strictness: 'strict' }, 83, 'proceed'],
+    ['B', { criteria: 'experience-heavy', strictness: 'strict' }, 85, 'proceed'],
+    ['C', { criteria: 'competency-heavy', strictness: 'moderate', accommodation: 'standardized' }, 53.75, 'review'],
+    ['C', { criteria: 'competency-heavy', strictness: 'moderate', accommodation: 'accommodations' }, 81.25, 'proceed'],
+    ['C', { criteria: 'competency-heavy', strictness: 'strict', accommodation: 'accommodations' }, 81.25, 'proceed']
+  ];
+  for (const [a, settings, score, outcome] of cases) {
+    const r = run(a, settings);
+    assert.equal(r.score, score, `${a} ${JSON.stringify(settings)}`);
+    assert.equal(r.outcome.id, outcome, `${a} ${JSON.stringify(settings)}`);
+  }
+  // The data's own example list (shown on How the Model Works) says the same.
+  assert.deepEqual(
+    screening.examples.map((x) => [x.applicant, x.settings, x.score, x.outcome]),
+    cases
+  );
+});
+
+test('bands follow §IV.D.b: proceed at 60/70/80, review from 50/60/70', () => {
+  // A under Balanced = 67.25: Proceed (Lenient), review band (Moderate), below (Strict).
+  assert.equal(run('A', { strictness: 'lenient' }).band, 'proceed');
+  assert.equal(run('A', { strictness: 'moderate' }).band, 'review');
+  assert.equal(run('A', { strictness: 'strict' }).band, 'below');
+  assert.equal(run('A', { strictness: 'lenient' }).outcome.id, 'proceed');
+  assert.deepEqual(reasonIds(run('A', { strictness: 'moderate' })), ['review-band']);
+  assert.equal(run('A', { strictness: 'strict' }).outcome.id, 'not-proceed');
+  assert.deepEqual(reasonIds(run('A', { strictness: 'strict' })), ['below-band']);
+});
+
+test('Interaction 2 override: Applicant A only, only instead of Do Not Proceed (README 5.3)', () => {
+  const ehs = { criteria: 'experience-heavy', strictness: 'strict' };
+  const a = run('A', ehs);
+  assert.deepEqual(reasonIds(a), ['below-band', 'safeguard']);
+  assert.equal(a.reasons[1].interaction, '2');
+  // A under Experience-heavy + Lenient = 53.75 is in the review band: no override, no notice.
+  const lenient = run('A', { criteria: 'experience-heavy', strictness: 'lenient' });
+  assert.deepEqual(reasonIds(lenient), ['review-band']);
+  assert.deepEqual(lenient.notices, []);
+  // A under Balanced + Strict (67.25) is below the band, but Interaction 2 is not active.
+  assert.equal(run('A', { strictness: 'strict' }).outcome.id, 'not-proceed');
+  // C under Experience-heavy + Strict with accommodations = 77.5: review band, no override.
+  const c = run('C', { ...ehs, accommodation: 'accommodations' });
+  assert.equal(c.score, 77.5);
+  assert.ok(!reasonIds(c).includes('safeguard'));
+});
+
+test('the experience notice is shown under every Explanation setting (README 5.9)', () => {
+  for (const explanation of ['result-only', 'reasons-given', 'reasons-appeal']) {
+    const r = run('A', { criteria: 'experience-heavy', strictness: 'strict', explanation });
+    assert.deepEqual(r.notices, ['Experience weighting caused the score drop.'], explanation);
+  }
+});
+
+test('Applicant C: Standardized forces Human Review under every emphasis; accommodations are scored normally (README 5.8, F6)', () => {
+  for (const criteria of Object.keys(WEIGHTS)) {
+    for (const strictness of ['lenient', 'moderate', 'strict']) {
+      const std = run('C', { criteria, strictness, accommodation: 'standardized' });
+      assert.equal(std.outcome.id, 'review', `${criteria} ${strictness}`);
+      assert.ok(reasonIds(std).includes('accommodation'));
+      const acc = run('C', { criteria, strictness, accommodation: 'accommodations' });
+      assert.ok(!reasonIds(acc).includes('accommodation'));
+      const t = screening.thresholds[strictness];
+      const expected = acc.score >= t.proceed ? 'proceed' : acc.score >= t.reviewMin ? 'review' : 'not-proceed';
+      assert.equal(acc.outcome.id, expected, `${criteria} ${strictness}`);
+    }
+  }
+  // Balanced + Lenient + Standardized = 61.25 would proceed on points, but is still Human Review.
+  assert.equal(run('C', { strictness: 'lenient' }).score, 61.25);
+  assert.equal(run('C', { strictness: 'lenient' }).outcome.id, 'review');
+});
+
+test('A and B never get the accommodation override', () => {
+  for (const a of ['A', 'B']) assert.ok(!reasonIds(run(a, {})).includes('accommodation'));
+});
+
+test('Human oversight never changes the recommendation; Review all adds a note (README 5.4, 5.5)', () => {
+  for (const s of allSelections()) {
+    if (s.oversight !== 'fully-automated') continue;
+    for (const a of ['A', 'B', 'C']) {
+      const base = engine.computeScreening(s, a);
+      for (const oversight of ['review-flagged', 'review-all']) {
+        const r = engine.computeScreening({ ...s, oversight }, a);
+        assert.equal(r.outcome.id, base.outcome.id);
+        assert.equal(r.score, base.score);
+      }
+      const all = engine.computeScreening({ ...s, oversight: 'review-all' }, a);
+      assert.equal(all.notices[all.notices.length - 1], screening.oversightNotes['review-all']);
+    }
+  }
+  // Fully automated keeps Human Review for a review-band score.
+  assert.equal(run('A', { strictness: 'moderate', oversight: 'fully-automated' }).outcome.id, 'review');
+});
+
+test('no flags trigger for the sample applicants (README 5.6)', () => {
+  assert.deepEqual(screening.flagRules, []);
+});
+
+test('a value set back to pending makes the result pending again', () => {
+  const data = {
+    indicators: require('../js/data/indicators.js'),
+    variables,
+    matrix: require('../js/data/matrix.js'),
+    interactions: require('../js/data/interactions.js'),
+    applicants,
+    screening: { ...screening, weights: { ...screening.weights, balanced: { status: 'pending', ref: 'README 5.2' } } }
   };
-  const people = {
-    A: { scores: { qualification: 90, experience: 40, competency: 80 }, passesLET: true }, // balanced: 70
-    B: { scores: { qualification: 80, experience: 95, competency: 80 }, passesLET: true }, // balanced: 85
-    C: { scores: { qualification: 80, experience: 70, competency: 75 }, passesLET: true }, // balanced: 75
-    ...(overrides.applicants || {})
-  };
-  return {
-    ...site,
-    screening: sc,
-    applicants: site.applicants.map((a) => ({ ...a, ...people[a.id], profile: 'fixture' }))
-  };
-}
-
-const F = fixture({});
-const outcome = (r) => r.outcome.id;
-const reasonIds = (r) => r.reasons.map((x) => x.id);
-
-test('fixture: the result is no longer pending and runs all three steps', () => {
-  const r = engine.computeScreening({ ...D, oversight: 'review-flagged' }, 'B', F);
-  assert.equal(r.status, 'ok');
-  assert.deepEqual(Object.keys(r.steps), ['gate', 'criteria', 'safeguards']);
-  assert.equal(r.score, 85);
-  assert.equal(r.band, 'proceed');
-  assert.equal(outcome(r), 'proceed');
-  assert.equal(r.outcome.name, 'Proceed');
-});
-
-test('fixture step 1: failing the LET gate gives Do Not Proceed before any scoring', () => {
-  const f = fixture({ applicants: { B: { scores: { qualification: 99, experience: 99, competency: 99 }, passesLET: false } } });
-  const r = engine.computeScreening(D, 'B', f);
-  assert.equal(outcome(r), 'not-proceed');
-  assert.equal(r.score, null);
-  assert.deepEqual(reasonIds(r), ['gate-failed']);
-  assert.deepEqual(Object.keys(r.steps), ['gate']);
-});
-
-test('fixture step 2: weights and §IV.C thresholds (60/70/80, review bands 50/60/70)', () => {
-  // A scores 70 under Balanced.
-  assert.equal(outcome(engine.computeScreening({ ...D, strictness: 'lenient' }, 'A', F)), 'proceed');
-  assert.equal(outcome(engine.computeScreening({ ...D, strictness: 'moderate' }, 'A', F)), 'proceed');
-  const strict = engine.computeScreening({ ...D, strictness: 'strict' }, 'A', F);
-  assert.equal(strict.band, 'review');
-  assert.equal(outcome(strict), 'review');
-  // Experience-heavy: (90 + 80 + 80) / 4 = 62.5 -> below the Strict band.
-  const low = engine.computeScreening({ ...D, strictness: 'strict', criteria: 'experience-heavy' }, 'A', F);
-  assert.equal(low.score, 62.5);
-  assert.equal(low.band, 'below');
-  assert.equal(outcome(low), 'not-proceed');
-  assert.deepEqual(reasonIds(low), ['below-band']);
-});
-
-test('fixture step 3: Fully automated review band follows README 5.4', () => {
-  const s = { ...D, strictness: 'strict' }; // A at 70, Fully automated
-  assert.equal(outcome(engine.computeScreening(s, 'A', F)), 'review');
-  const f = fixture({ screening: { fullyAutomatedBand: 'not-proceed' } });
-  const r = engine.computeScreening(s, 'A', f);
-  assert.equal(outcome(r), 'not-proceed');
-  assert.deepEqual(reasonIds(r), ['review-band-no-reviewer']);
-});
-
-test('fixture step 3: an accommodation request forces Human Review above the threshold (§IV.D C)', () => {
-  const r = engine.computeScreening({ ...D, accommodation: 'accommodations' }, 'C', F);
-  assert.equal(r.band, 'proceed');
-  assert.equal(outcome(r), 'review');
-  assert.deepEqual(reasonIds(r), ['accommodation']);
-});
-
-test('fixture step 3: README 5.8 decides C under Standardized assessment only', () => {
-  const f = fixture({ screening: { accommodationUnderStandardized: { forcesReview: false, penalty: 10 } } });
-  const r = engine.computeScreening(D, 'C', f); // 75 - 10 = 65, Lenient -> proceed
-  assert.equal(r.score, 65);
-  assert.equal(outcome(r), 'proceed');
-});
-
-test('fixture step 3: flags, safeguard interactions and Review all', () => {
-  const flagged = fixture({ screening: { flagRules: [{ id: 'f1', label: 'Fixture flag', applicants: ['B'] }] } });
-  assert.deepEqual(reasonIds(engine.computeScreening(D, 'B', flagged)), ['flag']);
-
-  const onlyUnderFlagged = fixture({ screening: { reviewFlagged: { flags: [{ id: 'f2', label: 'x', applicants: ['B'] }] } } });
-  assert.equal(outcome(engine.computeScreening(D, 'B', onlyUnderFlagged)), 'proceed');
-  assert.equal(outcome(engine.computeScreening({ ...D, oversight: 'review-flagged' }, 'B', onlyUnderFlagged)), 'review');
-
-  const safeguard = fixture({ screening: { safeguardInteractions: ['1'] } });
-  const r = engine.computeScreening({ ...D, strictness: 'strict' }, 'B', safeguard); // Interaction 1 fires
-  assert.deepEqual(r.reasons, [{ id: 'safeguard', interaction: '1' }]);
-
-  const all = fixture({ screening: { reviewAll: { everyResultToReview: true } } });
-  assert.equal(outcome(engine.computeScreening({ ...D, oversight: 'review-all' }, 'B', all)), 'review');
-});
-
-test('fixture: A\'s review-band notice follows README 5.9 under Result only', () => {
-  const s = { ...D, strictness: 'strict' };
-  assert.deepEqual(engine.computeScreening({ ...s, explanation: 'reasons-given' }, 'A', F).notices,
-    [site.screening.reviewBandNotices.A]);
-  assert.deepEqual(engine.computeScreening(s, 'A', F).notices, []);
-  const yes = fixture({ screening: { reviewBandNoticeUnderResultOnly: true } });
-  assert.equal(engine.computeScreening(s, 'A', yes).notices.length, 1);
-  assert.deepEqual(engine.computeScreening({ ...s, explanation: 'reasons-given' }, 'B', F).notices, []);
-});
-
-test('fixture: a value the setting does not read can stay pending', () => {
-  const f = fixture({ screening: { fullyAutomatedBand: { status: 'pending', ref: 'README 5.4' } } });
-  assert.equal(engine.computeScreening({ ...D, oversight: 'review-flagged' }, 'B', f).status, 'ok');
-  assert.deepEqual(engine.computeScreening(D, 'B', f), { status: 'pending', missing: ['README 5.4'] });
+  assert.deepEqual(engine.computeScreening(D, 'A', data), { status: 'pending', missing: ['README 5.2'] });
+  assert.equal(engine.computeScreening({ ...D, criteria: 'experience-heavy' }, 'A', data).status, 'ok');
 });

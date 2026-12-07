@@ -4,17 +4,18 @@
  * `data` argument (same shape as Sim.data) so tests can pass fixture data;
  * without it, the site's own data is used.
  *
- * Indicator calculation rule (README 3.1–3.5, F1, F3):
- *   1. Every indicator starts at 0.
+ * Indicator calculation rule (README 3.1–3.5, F4):
+ *   1. Every indicator starts at 50.
  *   2. Add the matrix points of each selected option (a blank cell is 0).
  *   3. Add up the points of every fired interaction, then apply them once.
- *   4. Raise anything below -100 to -100. There is no upper limit.
+ *   4. Clamp to 0–100: below 0 shows 0, above 100 shows 100.
  */
 (function (root) {
   'use strict';
 
-  var START = 0;    // README 3.1
-  var FLOOR = -100; // README F3; no upper limit
+  var START = 50; // README 3.1 (baseline, F4)
+  var MIN = 0;     // README 3.2: scores are clamped to 0–100
+  var MAX = 100;
 
   function siteData() {
     var d = root.Sim && root.Sim.data;
@@ -63,7 +64,7 @@
    *   deltasByVariable  matrix points of each selected option, per indicator
    *   firedInteractions the interaction entries whose condition is met
    *   interactionTotals summed points of the fired interactions, per indicator
-   *   raw               score before the -100 floor, per indicator
+   *   raw               score before clamping to 0–100, per indicator
    */
   function computeIndicators(selection, data) {
     data = data || siteData();
@@ -96,7 +97,7 @@
     var scores = {};
     Object.keys(raw).forEach(function (id) {
       raw[id] += interactionTotals[id];
-      scores[id] = Math.max(FLOOR, raw[id]);
+      scores[id] = Math.min(MAX, Math.max(MIN, raw[id]));
     });
 
     return {
@@ -118,8 +119,8 @@
   }
 
   /* ---------------------------------------------------------------------
-   * Screening (P3.3). Screening Logic §IV, using the answer shapes written
-   * down in js/data/screening.js.
+   * Screening (P3.3, P10.1). Screening Logic §IV and README §5, using the
+   * rules written down in js/data/screening.js.
    * ------------------------------------------------------------------- */
 
   function isPending(v) {
@@ -144,27 +145,28 @@
     return na - nb || (a < b ? -1 : a > b ? 1 : 0);
   }
 
-  /* The values this applicant and selection need, keyed by name. Only values
-     the path actually reads are listed, so an answer that doesn't matter for
-     this setting never blocks the result. */
-  function neededValues(selection, applicant, sc, fired) {
-    var need = {
+  /* The applicant's rating for one domain. A rating given as an object is
+     keyed by the Assessment accommodation option (Applicant C's competency). */
+  function rating(value, selection) {
+    return value && typeof value === 'object' && !('status' in value) ? value[selection.accommodation] : value;
+  }
+
+  /* The values this applicant and selection read. If any of them is still
+     pending, the result is pending (kept so a future undecided value is shown
+     as "Pending" rather than guessed). */
+  function neededValues(selection, applicant, sc) {
+    return {
       passesLET: applicant.passesLET,
-      scores: applicant.scores,
+      scores: {
+        qualification: rating(applicant.scores.qualification, selection),
+        experience: rating(applicant.scores.experience, selection),
+        competency: rating(applicant.scores.competency, selection)
+      },
       weights: sc.weights[selection.criteria],
-      flagRules: sc.flagRules
+      flagRules: sc.flagRules,
+      interactionOverrides: sc.interactionOverrides,
+      accommodationOverride: sc.accommodationOverride
     };
-    if (fired.length) need.safeguardInteractions = sc.safeguardInteractions;
-    if (selection.oversight === 'fully-automated') need.fullyAutomatedBand = sc.fullyAutomatedBand;
-    if (selection.oversight === 'review-all') need.reviewAll = sc.reviewAll;
-    if (selection.oversight === 'review-flagged') need.reviewFlagged = sc.reviewFlagged;
-    if (applicant.requestsAccommodation && selection.accommodation === 'standardized') {
-      need.accommodationUnderStandardized = sc.accommodationUnderStandardized;
-    }
-    if (sc.reviewBandNotices && sc.reviewBandNotices[applicant.id] && selection.explanation === 'result-only') {
-      need.reviewBandNoticeUnderResultOnly = sc.reviewBandNoticeUnderResultOnly;
-    }
-    return need;
   }
 
   function outcomeById(sc, id) {
@@ -179,7 +181,12 @@
    * band      'proceed' | 'review' | 'below'
    * reasons   [{ id, … }] why the outcome was reached
    *           ids: gate-failed, review-band, accommodation, flag, safeguard,
-   *           review-all, above-threshold, below-band, review-band-no-reviewer
+   *           above-threshold, below-band
+   * Rules (README 5.2–5.9, F6): the weighted score sets the band. Human Review
+   * comes from the review band, a flag, the accommodation override, or an
+   * interaction override that would otherwise be Do Not Proceed. No Human
+   * oversight option changes the recommendation (5.4, 5.5); Review all adds a
+   * note.
    */
   function computeScreening(selection, applicantId, data) {
     data = data || siteData();
@@ -190,7 +197,7 @@
     if (!applicant) throw new Error('Unknown applicant: ' + applicantId);
 
     var fired = computeIndicators(selection, data).firedInteractions;
-    var need = neededValues(selection, applicant, sc, fired);
+    var need = neededValues(selection, applicant, sc);
     var missing = pendingRefs(need, []).filter(function (r, i, all) { return all.indexOf(r) === i; });
     if (missing.length) return { status: 'pending', missing: missing.sort(refOrder) };
 
@@ -198,76 +205,59 @@
     var steps = {};
     var reasons = [];
     var notices = [];
+    var oversightNote = sc.oversightNotes && sc.oversightNotes[selection.oversight];
 
     // Step 1: completeness and mandatory gate check (§IV.A).
     steps.gate = { passed: need.passesLET === true };
     if (!steps.gate.passed) {
       reasons.push({ id: 'gate-failed' });
+      if (oversightNote) notices.push(oversightNote);
       return {
         status: 'ok', outcome: outcomeById(sc, 'not-proceed'), score: null, band: null,
         threshold: threshold, reasons: reasons, notices: notices, steps: steps
       };
     }
 
-    // Step 2: criteria domain evaluation (§IV.A): weighted score vs thresholds.
+    // Step 2: criteria domain evaluation (§IV.A, §IV.D.a): weighted sum.
     var w = need.weights;
     var s = need.scores;
-    var totalW = w.qualification + w.experience + w.competency;
-    if (!(totalW > 0)) throw new Error('screening: weights for ' + selection.criteria + ' add up to 0');
-    var score = (w.qualification * s.qualification + w.experience * s.experience + w.competency * s.competency) / totalW;
-    var acc = need.accommodationUnderStandardized;
-    if (acc && acc.penalty) score -= acc.penalty;
-    score = Math.round(score * 10) / 10;
+    var score = w.qualification * s.qualification + w.experience * s.experience + w.competency * s.competency;
+    score = Math.round(score * 100) / 100;
     var band = score >= threshold.proceed ? 'proceed' : score >= threshold.reviewMin ? 'review' : 'below';
-    steps.criteria = { score: score, band: band };
+    steps.criteria = { score: score, band: band, ratings: s, weights: w };
 
-    // Step 3: safeguard and interaction resolution (§IV.A, §IV.C, §IV.D).
+    // Step 3: safeguard and interaction resolution (§IV.A, §IV.C, §IV.D.c).
     var review = [];
-    if (band === 'review') {
-      if (selection.oversight === 'fully-automated' && need.fullyAutomatedBand === 'not-proceed') {
-        reasons.push({ id: 'review-band-no-reviewer' });
-      } else {
-        review.push({ id: 'review-band' });
-      }
+    if (band === 'review') review.push({ id: 'review-band' });
+    if (applicant.requestsAccommodation && selection.accommodation === need.accommodationOverride.assessment) {
+      review.push({ id: 'accommodation' });
     }
-    if (applicant.requestsAccommodation) {
-      var forces = selection.accommodation === 'standardized' ? acc.forcesReview : true;
-      if (forces) review.push({ id: 'accommodation' });
-    }
-    var flags = need.flagRules.concat(
-      selection.oversight === 'review-flagged' ? need.reviewFlagged.flags : []
-    );
-    flags.forEach(function (f) {
+    need.flagRules.forEach(function (f) {
       if (f.applicants.indexOf(applicant.id) !== -1) review.push({ id: 'flag', flag: f.id, label: f.label });
     });
-    if (fired.length) {
-      fired.forEach(function (x) {
-        if (need.safeguardInteractions.indexOf(x.id) !== -1) review.push({ id: 'safeguard', interaction: x.id });
-      });
-    }
-    if (selection.oversight === 'review-all' && need.reviewAll.everyResultToReview) {
-      review.push({ id: 'review-all' });
-    }
+    var firedIds = fired.map(function (x) { return x.id; });
+    var overrides = band === 'below' ? need.interactionOverrides.filter(function (o) {
+      return firedIds.indexOf(o.interaction) !== -1 && o.applicants.indexOf(applicant.id) !== -1;
+    }) : [];
+    overrides.forEach(function (o) {
+      review.push({ id: 'safeguard', interaction: o.interaction });
+      if (o.notice) notices.push(o.notice);
+    });
     steps.safeguards = { review: review };
 
     var outcomeId;
     if (review.length) {
       outcomeId = 'review';
+      if (band === 'below') reasons.push({ id: 'below-band' });
       reasons = reasons.concat(review);
     } else if (band === 'proceed') {
       outcomeId = 'proceed';
       reasons.push({ id: 'above-threshold' });
     } else {
       outcomeId = 'not-proceed';
-      if (band === 'below') reasons.push({ id: 'below-band' });
+      reasons.push({ id: 'below-band' });
     }
-
-    var notice = sc.reviewBandNotices && sc.reviewBandNotices[applicant.id];
-    var inBandReview = review.some(function (r) { return r.id === 'review-band'; });
-    if (notice && inBandReview &&
-        (selection.explanation !== 'result-only' || need.reviewBandNoticeUnderResultOnly === true)) {
-      notices.push(notice);
-    }
+    if (oversightNote) notices.push(oversightNote);
 
     return {
       status: 'ok', outcome: outcomeById(sc, outcomeId), score: score, band: band,
@@ -278,7 +268,8 @@
   var Sim = (root.Sim = root.Sim || {});
   Sim.engine = {
     START: START,
-    FLOOR: FLOOR,
+    MIN: MIN,
+    MAX: MAX,
     defaultSelection: defaultSelection,
     computeIndicators: computeIndicators,
     computeScreening: computeScreening,
