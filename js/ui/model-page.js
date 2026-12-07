@@ -77,17 +77,6 @@
     weightsCol: 'Criteria emphasis',
     domains: { qualification: 'Qualifications', experience: 'Experience', competency: 'Competencies' },
     weightsNote: 'Screening score = the weighted sum of the applicant’s evidence ratings (out of 100), kept to two decimals.',
-    decidedTitle: 'Rules the group decided where the tab is silent',
-    decidedIntro: 'Screening Logic does not cover these cases, so the group decided them (README §5):',
-    decidedRules: [
-      ['README 5.3', 'Interaction 2 (Experience-heavy + Strict) changes a Do Not Proceed result to Human Review for Applicant A only, with a notice that experience weighting caused the score drop. No other interaction changes the result.'],
-      ['README 5.4', 'Under Fully automated, an application that needs Human Review still gets it: “fully automated” means no routine review, not that safeguards switch off.'],
-      ['README 5.5', 'Review flagged sends the same cases to a reviewer (review band or a safeguard). Review all keeps the recommendation and notes that a person reviews every application.'],
-      ['README 5.6', 'No data-quality, model-confidence or evidence flag triggers for Applicants A, B or C.'],
-      ['README 5.7', 'All three applicants pass the RA 1080 / LET gate.'],
-      ['README 5.8, F6', 'Under Standardized assessment only, Applicant C’s accommodation request forces Human Review under every criteria emphasis. With Reasonable accommodations on request, C is scored normally.'],
-      ['README 5.9', 'Applicant A’s notice is shown under every Explanation setting, including Result only.']
-    ],
     examplesTitle: 'Worked examples (Screening Logic §IV.D.c), recomputed live',
     examplesCaption: 'Worked examples: the tab’s result next to the simulator’s',
     exApplicant: 'Applicant',
@@ -499,17 +488,6 @@
     s.appendChild(ul);
 
     s.appendChild(buildWeights(sc));
-
-    s.appendChild(el('h3', 'model__h3', UI.decidedTitle));
-    s.appendChild(el('p', null, UI.decidedIntro));
-    var dl = el('ul', 'decided-list');
-    UI.decidedRules.forEach(function (r) {
-      var li = el('li');
-      li.appendChild(el('strong', null, r[0] + ': '));
-      li.appendChild(document.createTextNode(r[1]));
-      dl.appendChild(li);
-    });
-    s.appendChild(dl);
 
     s.appendChild(el('h3', 'model__h3', UI.examplesTitle));
     s.appendChild(buildExamples(sc));

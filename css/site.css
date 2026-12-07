@@ -659,8 +659,8 @@ body { overflow-wrap: break-word; }
 .outcomes thead th { border-bottom: 2px solid var(--ink); font-size: 12px; color: var(--muted); }
 .outcomes__num { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.profiles, .decided-list { padding-left: 20px; }
-.profiles li, .decided-list li { margin-bottom: 8px; }
+.profiles { padding-left: 20px; }
+.profiles li { margin-bottom: 8px; }
 
 /* ==========================================================================
    Home (P6)
