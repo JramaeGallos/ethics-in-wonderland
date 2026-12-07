@@ -36,7 +36,7 @@
     tryIt: 'Try other settings in the Simulator',
 
     matrixTitle: 'Scoring matrix: which option moves which indicator',
-    matrixIntro: 'Points each option adds. A blank cell adds 0. Source: the Scoring & Dashboard matrix.',
+    matrixIntro: 'Points each option adds. A blank cell adds 0.', // README D30
     matrixScroll: 'Scoring matrix (scrolls sideways)',
     optionCol: 'Decision / option',
 
