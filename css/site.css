@@ -494,13 +494,24 @@ body { overflow-wrap: break-word; }
 .snap-summary p { margin: 10px 0 0; }
 .snap-summary__list { margin: 4px 0 0; padding-left: 20px; }
 
-/* Interactions panel */
-.xs { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.x { border: 1px solid var(--rule); padding: 10px 12px; font-size: 13px; color: var(--muted); }
-.x--active { border-color: var(--accent); background: var(--notice); color: var(--notice-ink); }
-.x__head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
-.x__tag { flex: none; font-size: 12px; letter-spacing: 0.04em; }
-.x__points, .x__because { margin: 4px 0 0; line-height: 1.45; }
+/* Interactions panel: a grid of tiles (P11.4, D19). 2 columns on phones,
+   3 from 900px (6 tiles: 1, 2, 3, 4, 5a-5c, 6 fill two full rows). */
+.xs { list-style: none; margin: 0 0 4px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 900px) { .xs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+.x { border: 1.5px solid var(--rule); padding: 10px 12px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.x--active { border: 2px solid var(--accent); background: var(--notice); color: var(--notice-ink); }
+.x__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; font-weight: 600; color: var(--ink); }
+@media (max-width: 599px) { .x { padding: 8px 9px; } .x__head { flex-direction: column; align-items: flex-start; } }
+.x--active .x__head { color: var(--notice-ink); }
+.x__tag { flex: none; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.x--active .x__tag { background: var(--accent); color: var(--surface); padding: 1px 6px; }
+.x__row + .x__row { border-top: 1px dashed var(--rule); padding-top: 6px; }
+.x__row--active .x__cond { font-weight: 600; }
+.x__cond, .x__points, .x__because { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.x__points { font-variant-numeric: tabular-nums; }
+.x__sub { font-weight: 600; color: var(--ink); }
+.x--active .x__sub { color: var(--notice-ink); }
+.x__because { margin-top: 4px; }
 
 /* Explanation panel */
 .sim__explain { margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 24px; }

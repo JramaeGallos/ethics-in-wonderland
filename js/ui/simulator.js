@@ -428,26 +428,48 @@
     }
   }
 
-  // ---------- interactions panel (P4.6) ----------------------------------
+  // ---------- interactions panel (P4.6; tile grid in P11.4, README D19) ----
+  // One tile per interaction; 5a, 5b and 5c share a tile (same two variables,
+  // one row per bias-audit option). A tile is active when any of its rows fired.
 
-  var interactionItems = {};
+  var interactionTiles = []; // { li, tag, rows: [{ id, row, because }] }
 
   function buildInteractions() {
     var card = document.getElementById('sim-interactions');
     card.appendChild(el('h2', 'card__title', UI.interactionsHeading));
     var list = el('ul', 'xs');
+    var byGroup = {};
     data.interactions.forEach(function (x) {
-      var li = el('li', 'x');
-      var head = el('div', 'x__head');
-      head.appendChild(el('span', 'x__label', x.label + ': ' + x.condition));
-      var tag = el('span', 'x__tag');
-      head.appendChild(tag);
-      li.appendChild(head);
-      li.appendChild(el('p', 'x__points', pointsText(x.points)));
+      var key = x.id.replace(/[a-z]$/, '');
+      var tile = byGroup[key];
+      if (!tile) {
+        tile = byGroup[key] = { li: el('li', 'x'), tag: el('span', 'x__tag'), rows: [], head: el('div', 'x__head'), labels: [] };
+        tile.title = el('span', 'x__label');
+        tile.head.appendChild(tile.title);
+        tile.head.appendChild(tile.tag);
+        tile.li.appendChild(tile.head);
+        interactionTiles.push(tile);
+        list.appendChild(tile.li);
+      }
+      tile.labels.push(x.label);
+      var row = el('div', 'x__row');
+      var cond = el('p', 'x__cond', x.condition);
+      row.appendChild(cond);
+      row.appendChild(el('p', 'x__points', pointsText(x.points)));
       var because = el('p', 'x__because', 'Because: ' + x.because);
-      li.appendChild(because);
-      list.appendChild(li);
-      interactionItems[x.id] = { li: li, tag: tag, because: because };
+      row.appendChild(because);
+      tile.li.appendChild(row);
+      tile.rows.push({ id: x.id, row: row, because: because, cond: cond });
+    });
+    interactionTiles.forEach(function (t) {
+      // In a shared tile each row starts with its own id (5a, 5b, 5c).
+      if (t.rows.length > 1) t.rows.forEach(function (r) {
+        r.cond.insertBefore(el('span', 'x__sub', r.id + ' · '), r.cond.firstChild);
+      });
+      // "Interaction 1", or "Interaction 5a · 5b · 5c" for a shared tile.
+      t.title.textContent = t.labels[0] + t.labels.slice(1).map(function (l) {
+        return ' · ' + l.replace(/^.*\d/, function (m) { return m.slice(-1); });
+      }).join('');
     });
     card.appendChild(list);
     var link = el('a', 'card__link', UI.interactionsLink);
@@ -458,12 +480,16 @@
   function updateInteractions(result) {
     var fired = {};
     result.firedInteractions.forEach(function (x) { fired[x.id] = true; });
-    Object.keys(interactionItems).forEach(function (id) {
-      var it = interactionItems[id];
-      var on = !!fired[id];
-      it.li.className = 'x' + (on ? ' x--active' : '');
-      it.tag.textContent = on ? UI.active : UI.inactive;
-      it.because.hidden = !on;
+    interactionTiles.forEach(function (t) {
+      var any = false;
+      t.rows.forEach(function (r) {
+        var on = !!fired[r.id];
+        any = any || on;
+        r.row.className = 'x__row' + (on ? ' x__row--active' : '');
+        r.because.hidden = !on;
+      });
+      t.li.className = 'x' + (any ? ' x--active' : '');
+      t.tag.textContent = any ? UI.active : UI.inactive;
     });
   }
 
