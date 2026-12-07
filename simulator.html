@@ -9,18 +9,22 @@
 </head>
 <body data-page="simulator">
   <main id="main" class="page" tabindex="-1">
+    <!-- Layout S1 (P11.3, README D18): applicant picker across the full width;
+         decisions left, result and scorecard right; then full-width rows. -->
+    <h1 id="sim-title" class="sim__title">Memo: configure the screening system</h1>
+    <div id="sim-applicants" class="sim__applicants"></div>
     <div class="sim">
       <section class="sim__memo" aria-labelledby="sim-title">
-        <h1 id="sim-title" class="sim__title">Memo: configure the screening system</h1>
-        <div id="sim-applicants"></div>
         <div id="sim-decisions"></div>
       </section>
       <aside class="sim__side" aria-label="Results">
         <div id="sim-result" class="card"></div>
         <div id="sim-scorecard" class="card"></div>
-        <div id="sim-compare" class="card"></div>
-        <div id="sim-interactions" class="card"></div>
       </aside>
+    </div>
+    <div class="sim__rows">
+      <div id="sim-compare" class="card sim__compare"></div>
+      <div id="sim-interactions" class="card sim__interactions"></div>
     </div>
     <section id="sim-explanations" class="sim__explain" aria-labelledby="explain-title"></section>
     <p id="sim-live" class="visually-hidden" aria-live="polite"></p>

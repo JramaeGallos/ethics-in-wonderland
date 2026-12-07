@@ -135,7 +135,7 @@
 
   function buildApplicants() {
     var root = document.getElementById('sim-applicants');
-    root.className = 'block';
+    root.classList.add('block');
     var h = el('h2', 'block__title', UI.applicantHeading);
     h.id = 'applicant-heading';
     var group = el('div', 'choice-row');

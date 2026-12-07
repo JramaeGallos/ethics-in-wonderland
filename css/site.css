@@ -363,6 +363,22 @@ body { overflow-wrap: break-word; }
 .sim { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
 .sim__memo { flex: 999 1 520px; min-width: 0; }
 .sim__side { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+/* Layout S1 (P11.3, D18). The applicant picker runs across the full width;
+   Compare and Interactions are full-width rows under the two columns. */
+.sim__applicants { margin-bottom: 8px; }
+.sim__rows { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; }
+@media (min-width: 768px) {
+  .sim__compare .compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .sim__compare .compare__row { flex-direction: column; justify-content: flex-start; border-left: 2px solid var(--rule); padding-left: 12px; }
+  .sim__compare .compare__result { justify-content: flex-start; }
+  .sim__compare .actions .btn { flex: 0 1 220px; }
+}
+/* Keep the result and scorecard in view while the decisions scroll, when the
+   window is tall enough to show them whole. */
+@media (min-width: 900px) and (min-height: 940px) {
+  .sim__side { position: sticky; top: 16px; }
+}
 .sim__title { font-size: clamp(26px, 4vw, 30px); margin-bottom: 8px; }
 
 .block { border-top: 1px solid var(--rule); padding: 16px 0; }
