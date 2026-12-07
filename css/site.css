@@ -553,8 +553,44 @@ body { overflow-wrap: break-word; }
 .model__num { color: var(--accent); }
 .model__h3 { font-size: 18px; margin: 24px 0 8px; }
 
-.steps, .numbered { padding-left: 22px; }
-.steps li, .numbered li { margin-bottom: 8px; }
+.steps { padding-left: 22px; }
+.steps li { margin-bottom: 8px; }
+
+/* Top tabs (P11.6, D22): five tabs, one panel shown at a time. Same button
+   look as the option buttons (D21): equal widths, centred labels. */
+.page-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+  margin: 20px 0 0;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--ink);
+}
+.page-tab {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: var(--tap);
+  padding: 8px 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center;
+}
+.page-tab:hover { border-color: var(--ink); }
+.page-tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.page-panel > .model__section:first-child { margin-top: 32px; }
+@media (max-width: 599px) { .page-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Numbered card grids: frameworks, assumptions, limitations (D22). */
+.card-grid { list-style: none; margin: 16px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 12px; }
+.card-grid--numbered { counter-reset: card; }
+.card-grid--numbered > li, .num-card { counter-increment: card; position: relative; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 14px 16px; line-height: 1.6; }
+.card-grid--numbered > li::before { content: counter(card, decimal-leading-zero); display: block; font-family: var(--font-head); font-size: 22px; line-height: 1.1; color: var(--accent); margin-bottom: 6px; }
+.num-card__title { font-size: 17px; margin: 0 0 8px; }
+.num-card p { margin: 0 0 8px; }
+.num-card p:last-child { margin-bottom: 0; }
+@media (min-width: 600px) {
+  .card-grid--numbered > li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+}
 
 .example { margin-top: 16px; }
 .example__title { font-size: 18px; margin-bottom: 4px; }

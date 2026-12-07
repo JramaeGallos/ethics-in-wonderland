@@ -95,7 +95,16 @@
     assumptionsTitle: 'Model assumptions',
     limitationsTitle: 'Model limitations',
     perspectivesTitle: 'Whose perspectives the model may miss',
-    conclusionTitle: 'Conclusion'
+    conclusionTitle: 'Conclusion',
+    // Top tabs (P11.6, README D22): label + the sections each tab holds.
+    pageTabsLabel: 'How the Model Works sections',
+    pageTabs: [
+      { id: 'calc', label: 'Calculation', sections: ['calculation'] },
+      { id: 'matrix', label: 'Matrix and rules', sections: ['matrix', 'rules'] },
+      { id: 'interactions', label: 'Interactions', sections: ['interactions'] },
+      { id: 'screening', label: 'Screening', sections: ['screening'] },
+      { id: 'ethics', label: 'Ethics and limits', sections: ['frameworks', 'assumptions', 'limitations', 'conclusion'] }
+    ]
   };
 
   function el(tag, className, text) {
@@ -548,15 +557,19 @@
 
     var f = section('frameworks', UI.frameworksTitle);
     f.appendChild(el('p', null, content.frameworks.intro));
+    var fgrid = el('div', 'card-grid');
     content.frameworks.items.forEach(function (it, n) {
-      f.appendChild(el('h3', 'model__h3', (n + 1) + '. ' + it.title));
-      it.paragraphs.forEach(function (t) { f.appendChild(el('p', null, t)); });
+      var card = el('div', 'num-card');
+      card.appendChild(el('h3', 'num-card__title', (n + 1) + '. ' + it.title));
+      it.paragraphs.forEach(function (t) { card.appendChild(el('p', null, t)); });
+      fgrid.appendChild(card);
     });
+    f.appendChild(fgrid);
     frag.appendChild(f);
 
     var a = section('assumptions', UI.assumptionsTitle);
     a.appendChild(el('p', null, content.assumptions.intro));
-    var ol = el('ol', 'numbered');
+    var ol = el('ol', 'card-grid card-grid--numbered');
     content.assumptions.items.forEach(function (t) { ol.appendChild(el('li', null, t)); });
     a.appendChild(ol);
     a.appendChild(el('p', null, content.assumptions.outro));
@@ -564,7 +577,7 @@
 
     var l = section('limitations', UI.limitationsTitle);
     l.appendChild(el('p', null, content.limitations.intro));
-    var ol2 = el('ol', 'numbered');
+    var ol2 = el('ol', 'card-grid card-grid--numbered');
     content.limitations.items.forEach(function (it) {
       var li = el('li');
       li.appendChild(el('strong', null, it.title + '. '));
@@ -586,16 +599,80 @@
   }
 
   var root = document.getElementById('model-root');
-  root.appendChild(buildCalculation());
-  root.appendChild(buildMatrix());
-  root.appendChild(buildExplorer());
-  root.appendChild(buildInteractions());
-  root.appendChild(buildScreening());
-  root.appendChild(buildEthics());
+  var built = document.createDocumentFragment();
+  built.appendChild(buildCalculation());
+  built.appendChild(buildMatrix());
+  built.appendChild(buildExplorer());
+  built.appendChild(buildInteractions());
+  built.appendChild(buildScreening());
+  built.appendChild(buildEthics());
 
-  // Scripts build the page after load, so jump to a #hash target now.
-  if (location.hash) {
-    var target = document.getElementById(location.hash.slice(1));
-    if (target) target.scrollIntoView();
+  // ---------- P11.6 top tabs (README D22) ---------------------------------
+  // The sections are moved into five tab panels, one shown at a time. The
+  // open tab follows the URL hash, so links such as #interaction-2 (from the
+  // simulator or the rule explorer) open the right tab and scroll to it.
+
+  var tablist = el('div', 'page-tabs');
+  tablist.setAttribute('role', 'tablist');
+  tablist.setAttribute('aria-label', UI.pageTabsLabel);
+  root.appendChild(tablist);
+  var pageTabs = [];
+  var pagePanels = [];
+  UI.pageTabs.forEach(function (t) {
+    var tab = el('button', 'page-tab', t.label);
+    tab.type = 'button';
+    tab.id = 'page-tab-' + t.id;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', 'page-panel-' + t.id);
+    tablist.appendChild(tab);
+    var panel = el('div', 'page-panel');
+    panel.id = 'page-panel-' + t.id;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    t.sections.forEach(function (id) { panel.appendChild(built.querySelector('#' + id)); });
+    root.appendChild(panel);
+    pageTabs.push(tab);
+    pagePanels.push(panel);
+  });
+
+  function openTab(n, focus) {
+    pageTabs.forEach(function (t, i) {
+      var on = i === n;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      pagePanels[i].hidden = !on;
+    });
+    if (focus) pageTabs[n].focus();
   }
+
+  pageTabs.forEach(function (t, i) {
+    t.addEventListener('click', function () {
+      openTab(i, false);
+      history.replaceState(null, '', '#' + UI.pageTabs[i].sections[0]);
+    });
+    t.addEventListener('keydown', function (e) {
+      var k = e.key;
+      var n = k === 'ArrowRight' ? (i + 1) % pageTabs.length
+        : k === 'ArrowLeft' ? (i - 1 + pageTabs.length) % pageTabs.length
+        : k === 'Home' ? 0 : k === 'End' ? pageTabs.length - 1 : -1;
+      if (n >= 0) {
+        e.preventDefault();
+        openTab(n, true);
+        history.replaceState(null, '', '#' + UI.pageTabs[n].sections[0]);
+      }
+    });
+  });
+
+  // Open the tab holding the hash target (default: the first tab) and,
+  // unless the hash names a whole tab's first section, scroll to it.
+  function followHash() {
+    var id = location.hash.slice(1);
+    var target = id ? document.getElementById(id) : null;
+    var n = 0;
+    pagePanels.forEach(function (p, i) { if (target && p.contains(target)) n = i; });
+    openTab(n, false);
+    if (target && UI.pageTabs[n].sections[0] !== id) target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', followHash);
+  followHash();
 })();
