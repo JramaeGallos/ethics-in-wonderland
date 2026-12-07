@@ -245,16 +245,6 @@ img, svg, video, iframe { max-width: 100%; }
 }
 .page:focus { outline: none; }
 
-/* D12 banner */
-.disclaimer {
-  margin: 0 0 20px;
-  padding: 10px 14px;
-  background: var(--notice);
-  color: var(--notice-ink);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
 .site-footer {
   border-top: 1px solid var(--rule);
 }
@@ -825,8 +815,8 @@ body { overflow-wrap: break-word; }
     hyphens: auto;
     -webkit-hyphens: auto;
   }
-  .page :is(td, th, .video, .disclaimer, .notice, .result__badge, .compare, .scale, .x) p,
-  .page p:is(.disclaimer, .notice, .result__badge, .card__eyebrow, .scale) {
+  .page :is(td, th, .video, .notice, .result__badge, .compare, .scale, .x) p,
+  .page p:is(.notice, .result__badge, .card__eyebrow, .scale) {
     text-align: inherit;
     hyphens: manual;
     -webkit-hyphens: manual;

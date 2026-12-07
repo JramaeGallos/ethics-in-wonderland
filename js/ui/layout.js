@@ -5,9 +5,9 @@
  *   <script src="js/ui/layout.js"></script>
  *
  * data-page is one of: home, simulator, model, references.
- * Adds the skip link and header (site name, nav, theme toggle) before <main>,
- * the disclaimer banner at the top of <main> on the Simulator page, and the
- * footer after <main>.
+ * Adds the skip link and header (site name, nav, theme toggle) before <main>
+ * and the footer after <main>. The disclaimer is in the footer on every page
+ * (README D12); the Simulator's top banner was removed in P12.3 (D27).
  */
 (function () {
   'use strict';
@@ -74,12 +74,6 @@
     return header;
   }
 
-  function buildDisclaimer() {
-    var banner = el('p', 'disclaimer', SHELL.disclaimer);
-    banner.setAttribute('role', 'note');
-    return banner;
-  }
-
   function buildFooter() {
     var footer = el('footer', 'site-footer');
     var inner = el('div', 'site-footer__inner');
@@ -111,7 +105,6 @@
     body.insertBefore(buildHeader(page), body.firstChild);
     body.insertBefore(skip, body.firstChild);
 
-    if (main && page === 'simulator') main.insertBefore(buildDisclaimer(), main.firstChild);
 
     if (main && main.nextSibling) body.insertBefore(buildFooter(), main.nextSibling);
     else body.appendChild(buildFooter());
