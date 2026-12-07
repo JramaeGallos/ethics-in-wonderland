@@ -39,6 +39,11 @@
     matrixIntro: 'Points each option adds. A blank cell adds 0.', // README D30
     matrixScroll: 'Scoring matrix (scrolls sideways)',
     optionCol: 'Decision / option',
+    // Grouped notes (README D31): one weight method, course concepts per decision.
+    weightsSetTitle: 'How the weights were set',
+    conceptsTitle: 'Course concepts',
+    conceptsCaption: 'Course concepts each decision applies',
+    decisionCol: 'Decision',
 
     explorerTitle: 'Rule explorer',
     explorerIntro: 'Pick an indicator to see every option that moves it.',
@@ -269,6 +274,29 @@
     table.appendChild(tbody);
     wrap.appendChild(table);
     s.appendChild(wrap);
+
+    // README D31: one explanation of the weights, and course concepts per decision.
+    var notes = data.matrix.notes;
+    s.appendChild(el('h3', 'model__h3', UI.weightsSetTitle));
+    var wp = el('p');
+    wp.appendChild(textOrPending(notes.weightMethod));
+    s.appendChild(wp);
+    s.appendChild(el('h3', 'model__h3', UI.conceptsTitle));
+    var t = tableShell(UI.conceptsCaption);
+    headRow(t.table, [UI.decisionCol, UI.concepts]);
+    var cb = el('tbody');
+    data.variables.forEach(function (v, n) {
+      var tr = el('tr');
+      var th = el('th', null, (n + 1) + '. ' + v.name);
+      th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      var td = el('td');
+      td.appendChild(textOrPending(notes.conceptsByVariable[v.id]));
+      tr.appendChild(td);
+      cb.appendChild(tr);
+    });
+    t.table.appendChild(cb);
+    s.appendChild(t.wrap);
     return s;
   }
 
@@ -321,8 +349,9 @@
         head.appendChild(el('strong', r.value > 0 ? 'rule__pos' : 'rule__neg', ind.name + ' ' + signed(r.value)));
         li.appendChild(head);
         li.appendChild(el('p', 'rule__because', UI.because + ': ' + r.variable.definition));
-        var notes = data.matrix.notes.byCell[r.key] || data.matrix.notes.defaults;
-        li.appendChild(notesList(notes));
+        // README D32: a rule-specific assumption only where the team wrote one.
+        var assumption = data.matrix.notes.assumptionByCell[r.key];
+        if (assumption) li.appendChild(para(null, UI.assumption, assumption, 'rule__assumption'));
         list.appendChild(li);
       });
       panel.appendChild(list);

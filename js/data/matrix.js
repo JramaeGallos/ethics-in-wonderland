@@ -4,8 +4,8 @@
  * (README 2.2–2.4). A cell the table leaves blank is left out here and counts
  * as 0 (README 2.1). A cell the table shows as "0" is written as 0.
  * Layout: matrix[variableId][optionId][indicatorId] = points.
- * Notes on how each weight was set are still to come (README P10.8 in
- * DEVELOPMENT.md); they are not part of this table.
+ * How the weights were set and the course concepts are grouped notes below
+ * (README D31), still to be written (P10.8); they are not part of this table.
  */
 (function (root) {
   'use strict';
@@ -51,19 +51,22 @@
     }
   };
 
-  /* Notes for the rule explorer on How the Model Works (P5.3). Not yet
-   * written (DEVELOPMENT.md P10.8). `defaults` applies to every cell; to fill
-   * one cell, add e.g. byCell['strictness/strict/fairness'] = { weight: '…',
-   * concepts: '…', assumption: '…' }. Kept as a non-enumerable property so
-   * the engine and tests see only the variables. */
+  /* Notes for How the Model Works, grouped (README D31, D32; P13.2):
+   *   weightMethod        one explanation of how the matrix weights were set
+   *   conceptsByVariable  the course concepts each decision variable applies
+   *   assumptionByCell    a rule-specific assumption, only where the team has
+   *                       one, e.g. assumptionByCell['strictness/strict/fairness']
+   * Pending until the team writes them (DEVELOPMENT.md P10.8). Kept as a
+   * non-enumerable property so the engine and tests see only the variables. */
+  function pendingNote(ref) { return { status: 'pending', ref: ref }; }
   var notes = {
-    defaults: {
-      weight: { status: 'pending', ref: 'how the weight was set (P10.8)' },
-      concepts: { status: 'pending', ref: 'course concepts (P10.8)' },
-      assumption: { status: 'pending', ref: 'rule-specific assumption (P10.8)' }
-    },
-    byCell: {}
+    weightMethod: pendingNote('how the weights were set (P10.8)'),
+    conceptsByVariable: {},
+    assumptionByCell: {}
   };
+  Object.keys(matrix).forEach(function (v) {
+    notes.conceptsByVariable[v] = pendingNote('course concepts (P10.8)');
+  });
   Object.defineProperty(matrix, 'notes', { value: notes, enumerable: false });
 
   root.Sim = root.Sim || {};
