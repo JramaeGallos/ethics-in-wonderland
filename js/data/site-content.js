@@ -63,10 +63,10 @@
       ],
       scenario: [
         'Every school year, the Department of Education (DepEd) has to fill thousands of Teacher I ' +
-          'positions. In 2026, the national budget created 32,916 new Teacher I positions, on top of ' +
-          'existing vacancies. DepEd estimated a shortage of about 30,000 teachers in 2025, and a ' +
-          'nonprofit put the figure closer to 65,000. Classrooms are crowded, and every teacher hired ' +
-          'shapes what children learn.',
+          'positions. In 2026, the national budget created 32,916 new teaching positions, 32,047 of them ' +
+          'Teacher I positions. DepEd estimated a shortage of about 30,000 teachers in 2025, and the ' +
+          'Teachers Dignity Coalition, a nonprofit, put the figure closer to 65,000. Classrooms are ' +
+          'crowded, and every teacher hired shapes what children learn.',
         'Division offices screen applicants against Civil Service qualification standards ' +
           '(education, training, experience and eligibility), and then score them, including ' +
           'classroom observation and teacher reflection. With so many applications, it is tempting ' +
@@ -84,8 +84,8 @@
           lead: 'Opportunity.',
           text:
             'A newly qualified graduate needs no prior teaching experience to apply for an ordinary ' +
-            'Teacher I post, so a screen that favors experience would work against the rules it is ' +
-            'meant to apply.'
+            'Teacher I post, so a screen that treats experience as a requirement would contradict the ' +
+            'qualification standards.'
         },
         {
           lead: 'Access.',
