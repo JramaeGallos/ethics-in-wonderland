@@ -39,6 +39,8 @@
     firedHeading: 'Active interactions',
     noneFired: 'No interaction is active with these settings.',
     optionsHeading: 'Your eight decisions',
+    // README D39: decisions show only their trade-off.
+    optionsNote: 'Who gains and who loses is given for the active interactions above.',
     decisionColumn: 'Decision · your choice', // README D20
     arrowFadeMs: 5000 // README D4
   };
@@ -508,13 +510,19 @@
     th.appendChild(el('span', 'gl-row__title', nameText));
     if (pointsLine) th.appendChild(el('span', 'gl-row__points', pointsLine));
     tr.appendChild(th);
-    var gains = cellOrPending(entry.gains);
-    gains.setAttribute('data-label', UI.gains);
-    tr.appendChild(gains);
-    var losses = cellOrPending(entry.losses);
-    losses.setAttribute('data-label', UI.losses);
-    tr.appendChild(losses);
     var trade = el('td', 'gl-row__tradeoff');
+    if (isInteraction) {
+      var gains = cellOrPending(entry.gains);
+      gains.setAttribute('data-label', UI.gains);
+      tr.appendChild(gains);
+      var losses = cellOrPending(entry.losses);
+      losses.setAttribute('data-label', UI.losses);
+      tr.appendChild(losses);
+    } else {
+      // README D39: decision rows have no gains or losses; the trade-off
+      // spans the three columns.
+      trade.colSpan = 3;
+    }
     trade.setAttribute('data-label', UI.tradeoff);
     trade.appendChild(el('p', 'explain__tradeoff', entry.tradeoff));
     if (analysis) {
@@ -565,7 +573,7 @@
     table.appendChild(fired);
 
     var opts = el('tbody');
-    opts.appendChild(groupRow(UI.optionsHeading));
+    opts.appendChild(groupRow(UI.optionsHeading, UI.optionsNote));
     data.variables.forEach(function (v) {
       var opt = state.selection[v.id];
       opts.appendChild(explainRow(v.name + ': ' + optionLabel(v, opt), null, data.explanations.options[v.id][opt], null, false));

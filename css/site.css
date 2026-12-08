@@ -508,8 +508,8 @@ body { overflow-wrap: break-word; }
 .explain__title { margin-bottom: 16px; }
 .gl-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
 .gl-table thead th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 12px 8px 0; border-bottom: 2px solid var(--ink); }
-.gl-table thead th:first-child { width: 26%; }
-.gl-table thead th:nth-child(2), .gl-table thead th:nth-child(3) { width: 17%; }
+.gl-table thead th:first-child { width: 22%; }
+.gl-table thead th:nth-child(2), .gl-table thead th:nth-child(3) { width: 26%; } /* README D39: full gains and losses text */
 .gl-table td, .gl-row__name { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
 .gl-row__name { font-weight: 400; }
 .gl-row__title { display: block; font-weight: 600; }
