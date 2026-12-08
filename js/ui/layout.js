@@ -94,6 +94,25 @@
     return footer;
   }
 
+  /* README D49: the header is sticky (site.css). Below 768px only the nav
+     row stays pinned: --header-top pulls the header up by the height above
+     the nav. --header-pin is the height left in view, used for in-page
+     link offsets and the Simulator's sticky side panel. */
+  function pinHeader(header) {
+    var rootStyle = document.documentElement.style;
+    var wide = window.matchMedia('(min-width: 768px)');
+    function measure() {
+      var nav = header.querySelector('.site-nav');
+      var above = wide.matches || !nav ? 0 : nav.offsetTop;
+      rootStyle.setProperty('--header-top', (-above) + 'px');
+      rootStyle.setProperty('--header-pin', (header.offsetHeight - above) + 'px');
+    }
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure); // after the web fonts settle
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  }
+
   function render() {
     var body = document.body;
     var page = body.getAttribute('data-page');
@@ -102,8 +121,10 @@
     var skip = el('a', 'skip-link', 'Skip to content');
     skip.href = '#main';
 
-    body.insertBefore(buildHeader(page), body.firstChild);
+    var header = buildHeader(page);
+    body.insertBefore(header, body.firstChild);
     body.insertBefore(skip, body.firstChild);
+    pinHeader(header);
 
 
     if (main && main.nextSibling) body.insertBefore(buildFooter(), main.nextSibling);

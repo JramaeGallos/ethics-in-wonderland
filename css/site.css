@@ -125,7 +125,12 @@
    ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  /* README D49: in-page links land below the pinned header. --header-pin is
+     set by layout.js; the fallback is the desktop header height. */
+  scroll-padding-top: calc(var(--header-pin, 100px) + 12px);
+}
 
 body {
   margin: 0;
@@ -185,6 +190,12 @@ img, svg, video, iframe { max-width: 100%; }
   /* Lines the header up with the centred .page column on wide screens. */
   padding: 12px max(var(--gutter), (100% - var(--max-width)) / 2 + var(--gutter));
   border-bottom: 2px solid var(--ink);
+  /* README D49: pinned while scrolling. On phones layout.js sets --header-top
+     to minus the brand row, so only the nav links stay in view. */
+  position: sticky;
+  top: var(--header-top, 0px);
+  z-index: 5;
+  background: var(--bg);
 }
 
 .site-header__brand {
@@ -366,8 +377,10 @@ body { overflow-wrap: break-word; }
 }
 /* Keep the result and scorecard in view while the decisions scroll, when the
    window is tall enough to show them whole. */
-@media (min-width: 900px) and (min-height: 940px) {
-  .sim__side { position: sticky; top: 16px; }
+@media (min-width: 900px) and (min-height: 1040px) {
+  /* Below the pinned header (README D49); the extra 100px of window height
+     makes room for it. */
+  .sim__side { position: sticky; top: calc(var(--header-pin, 100px) + 16px); }
 }
 .sim__title { font-size: clamp(26px, 4vw, 30px); margin-bottom: 8px; }
 
@@ -798,6 +811,7 @@ body { overflow-wrap: break-word; }
 .ref-link:hover { text-decoration: underline; }
 .ref-link__url { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media print {
+  .site-header { position: static; } /* README D49: not pinned on paper */
   .ref-link { white-space: normal; font-weight: 400; }
   .ref-link__label { display: none; }
   .ref-link__url { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
