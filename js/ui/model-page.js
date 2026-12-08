@@ -410,7 +410,6 @@
       para(art, UI.rule, x.rule);
       para(art, UI.because, x.because);
       para(art, UI.note, x.note);
-      if (x.sourceNote) art.appendChild(el('p', 'notice', x.sourceNote));
       para(art, UI.evidence, x.evidence || UI.noEvidence);
 
       var d = el('details', 'ix__more');

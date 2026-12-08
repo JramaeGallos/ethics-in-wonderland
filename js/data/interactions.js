@@ -4,7 +4,9 @@
  *   when       the exact options that fire it (Scoring & Dashboard condition)
  *   condition  Scoring & Dashboard "Condition (IF)"
  *   points     Scoring & Dashboard "Adjustment (THEN)"; "-10%" means minus
- *              10 points (README 3.3). Interaction 3 uses Fairness (README 4.1).
+ *              10 points (README 3.3). Interaction 3 uses Fairness (README 4.1);
+ *              its rule and note say Fairness & Equity, not Selection
+ *              Quality (README D44).
  *   pair       Screening Logic §II "Variable pair"
  *   rule       Screening Logic §II "Rule (IF, THEN)"
  *   because    Screening Logic §II "Reasoning (BECAUSE)"
@@ -14,7 +16,6 @@
  *   evidence   Proposal tab §5 "Evidence to verify". Interaction 4 has none:
  *              the Proposal's row 4 describes a different rule (README,
  *              "Removed: settled by the three tabs").
- *   sourceNote where the source text disagrees with the decision log
  * 5a, 5b and 5c share §II row 5, §III note 5 and the shared Ethical Analysis
  * "Why this matters" and "Trade-off"; each has its own condition analysis.
  * How the weights were set is one note on Matrix and rules, covering these
@@ -155,20 +156,17 @@
       points: { inclusivity: -15, fairness: -10 },
       rule:
         'IF criteria emphasis is Competency-heavy AND assessment is Standardized Assessment Only, ' +
-        'THEN apply an additional negative adjustment to Inclusivity & Accessibility and Selection ' +
-        'Quality.',
+        'THEN apply an additional negative adjustment to Inclusivity & Accessibility and Fairness ' +
+        '& Equity.',
       because:
         'Competency assessments can depend on timing, speech, screen interaction, or presentation ' +
         'format. A single format may fail to capture the underlying teaching competency for some ' +
         'applicants.',
       note:
-        'The additional accessibility and selection-quality penalty applies only to Competency-heavy ' +
+        'The additional accessibility and fairness penalty applies only to Competency-heavy ' +
         '+ Standardized assessment only. If reasonable accommodations on request are selected, this ' +
         'interaction is not activated. Accommodation should preserve the competency being assessed ' +
         'while allowing an accessible way to demonstrate it.',
-      sourceNote:
-        'Screening Logic names Selection Quality as the second target. The simulator follows ' +
-        'Scoring & Dashboard: Fairness −10 (README 4.1).',
       analysis: {
         condition: 'Competency-heavy criteria combined with standardized assessment only.',
         paragraphs: [
