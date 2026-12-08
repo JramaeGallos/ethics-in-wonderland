@@ -12,7 +12,6 @@
  *   video        YouTube link (P10.5)
  *   aiUse        AI-use declaration (P10.6)
  *   contributions  member contributions (P10.3, P10.6)
- *   perspectivesMissed  required by the course, not in the spec (P10.8)
  */
 (function (root) {
   'use strict';
@@ -475,8 +474,6 @@
         'understanding ethical trade-offs, not as an actual recruitment system or a tool for ' +
         'predicting hiring decisions.'
     },
-
-    perspectivesMissed: pending('Whose perspectives the model may miss'),
 
     conclusion: [
       'AI can help make the initial recruitment process faster and more organized, but it also brings ' +

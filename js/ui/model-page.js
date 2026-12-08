@@ -90,7 +90,6 @@
     frameworksTitle: 'Ethical frameworks',
     assumptionsTitle: 'Model assumptions',
     limitationsTitle: 'Model limitations',
-    perspectivesTitle: 'Whose perspectives the model may miss',
     conclusionTitle: 'Conclusion',
     // Top tabs (P11.6, README D22): label + the sections each tab holds.
     pageTabsLabel: 'How the Model Works sections',
@@ -596,10 +595,7 @@
     });
     l.appendChild(ol2);
     l.appendChild(el('p', null, content.limitations.outro));
-    l.appendChild(el('h3', 'model__h3', UI.perspectivesTitle));
-    var pp = el('p');
-    pp.appendChild(textOrPending(content.perspectivesMissed));
-    l.appendChild(pp);
+    // README D48: no separate "whose perspectives" section; the limitations cover it.
     frag.appendChild(l);
 
     var c = section('conclusion', UI.conclusionTitle);
