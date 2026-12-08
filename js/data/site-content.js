@@ -134,36 +134,44 @@
           'They do not predict real outcomes or describe DepEd\'s actual system.'
         ]
       },
-      // README D26: each fact split into Fact and Source. verifyNote is the
-      // spec's "Verify …" sentence, shown highlighted as still to be checked.
+      // README D35 (updates D26): the 5 facts from the updated Proposal tab, word
+      // for word, split into Fact and Source ("Source:" prefix dropped). The
+      // "Verify …" notes are resolved, so there are none.
       facts: [
         {
-          fact: 'Teacher I (elementary and junior high) needs no prior experience or training, but ' +
-            'needs RA 1080 teacher eligibility (LET).',
-          source: 'SDO Valenzuela recruitment FAQ (sites.google.com/view/sdo-valenzuela-rsp/faqs); ' +
-            'DepEd Order No. 019, s. 2025 on amended qualification standards (deped.gov.ph, June 24, 2025).',
-          verifyNote: 'Verify the exact wording in the Order itself.'
+          fact: 'Teacher I (elementary and junior high school) requires no prior experience or training. ' +
+            'Eligibility is RA 1080, as amended (teacher\'s license): Elementary or Secondary for ' +
+            'elementary posts, and Secondary for junior high school posts. Senior High School positions ' +
+            'have separate standards.',
+          source: 'DepEd Order No. 019, s. 2025 (June 24, 2025), ' +
+            'https://www.deped.gov.ph/wp-content/uploads/DO_s2025_019r.pdf'
         },
         {
-          fact: 'Hiring rules: DepEd Order No. 007, s. 2023 on recruitment, selection and appointment, ' +
-            'and its amendments.',
-          source: 'SDO Dasmariñas memo (depeddasma.edu.ph/?p=20667).',
-          verifyNote: 'Verify the amending order number in the Order itself.'
+          fact: 'Hiring rules for Teacher I: DepEd Order No. 007, s. 2023 on recruitment, selection, and ' +
+            'appointment, as amended by DepEd Order No. 021, s. 2024.',
+          source: 'DepEd Order No. 007, s. 2023 (March 22, 2023), ' +
+            'https://www.deped.gov.ph/wp-content/uploads/DO_s2023_007.pdf; DepEd Order No. 021, s. 2024, ' +
+            'Amendments to DepEd Order No. 007, s. 2023 (December 23, 2024), ' +
+            'https://www.deped.gov.ph/wp-content/uploads/DO_s2024_021.pdf.'
         },
         {
-          fact: 'One division\'s 2026 scoring includes 35 points for classroom observation and 25 for ' +
-            'teacher reflection out of 100.',
-          source: 'DepEd Imus City Division Memorandum 045, s. 2026. Other divisions may differ.'
+          fact: 'In its call for Teacher I applications for SY 2026–27, which applies DepEd Order No. 007, ' +
+            's. 2023, SDO Imus City allots 35 of 100 points to classroom observation/demonstration teaching ' +
+            'and 25 to teacher reflection.',
+          source: 'SDO Imus City Division Memorandum No. 045, s. 2026 (January 16, 2026), ' +
+            'https://depedimuscity.com/portal/uploads/DM_045_S_2026.pdf'
         },
         {
-          fact: '32,916 new Teacher I positions created for 2026.',
-          source: 'Inquirer, Dec 3, 2025 (newsinfo.inquirer.net/?p=2150164); BusinessWorld, May 21, ' +
-            '2026 (bworldonline.com/the-nation/2026/05/21/751379/faster-teacher-recruitment-urged).'
+          fact: 'The DBM approved 32,047 new Teacher I positions under the 2026 national budget, part of ' +
+            '32,916 new teaching positions.',
+          source: 'BusinessWorld, May 21, 2026 ' +
+            '(bworldonline.com/the-nation/2026/05/21/751379/faster-teacher-recruitment-urged).'
         },
         {
-          fact: 'Shortage estimates: DepEd about 30,000',
-          source: 'Philstar, May 21, 2025, philstar.com/headlines/2025/05/21/2444622; nonprofit claim ' +
-            'of about 65,000 (BusinessWorld, bworldonline.com/?p=676790).'
+          fact: '2025 estimates of the national teacher shortage (all positions) differed: DepEd put it at ' +
+            'about 30,000, while the Teachers\' Dignity Coalition, a nonprofit, estimated about 65,000.',
+          source: 'Philstar, May 21, 2025 (philstar.com/headlines/2025/05/21/2444622); BusinessWorld, ' +
+            'June 3, 2025 (bworldonline.com/?p=676790).'
         }
       ]
     },
