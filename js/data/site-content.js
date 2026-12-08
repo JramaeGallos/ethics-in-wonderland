@@ -3,9 +3,10 @@
  * Sources:
  *   home         Proposal tab §7 "Home Page Content (draft)". The page title is
  *                the site name (README D9), not the draft's title line.
- *   references   Proposal tab §8, as given. *…* marks text the PDF sets in
- *                italics. flag 'bracket' marks an entry with a [bracket] still
- *                to fill (P10.7).
+ *   references   Proposal tab §8 (updated tab, 2026-12-08; README D36), as
+ *                given. *…* marks text the PDF sets in italics (plus the DO 021
+ *                and DM 045 titles, D36). flag 'bracket' would mark an entry
+ *                with a [bracket] still to fill; none is left.
  *   frameworks, assumptions, limitations, conclusion   Ethical Analysis.
  * Pending (pending pattern; see DEVELOPMENT.md):
  *   video        YouTube link (P10.5)
@@ -192,22 +193,30 @@
         url: 'https://www.philstar.com/headlines/2025/05/21/2444622'
       },
       {
-        text: 'Department of Education. (2023). *DepEd Order No. 007, s. 2023: Guidelines on recruitment, selection, and appointment in the Department of Education*. [Add the URL from deped.gov.ph]',
-        url: null,
-        flag: 'bracket'
+        text: 'Department of Education. (2023, March 22). *DepEd Order No. 007, s. 2023: Guidelines on recruitment, selection, and appointment in the Department of Education*.',
+        url: 'https://www.deped.gov.ph/wp-content/uploads/DO_s2023_007.pdf'
+      },
+      {
+        // README D36: title italicized like the other DepEd Orders (plain in the PDF).
+        text: 'Department of Education. (2024, December 23). *DepEd Order No. 021, s. 2024: Amendments to DepEd Order No. 007, s. 2023 (Guidelines on the Recruitment, Selection, and Appointment in the Department of Education)*.',
+        url: 'https://www.deped.gov.ph/wp-content/uploads/DO_s2024_021.pdf'
       },
       {
         text: 'Department of Education. (2025, June 24). *DepEd Order No. 019, s. 2025: Amended qualification standards for Teacher I–III, Master Teacher I–IV, and School Principal I–IV positions, and the qualification standards for newly created Teacher IV–VII and Master Teacher V positions*.',
-        url: 'https://www.deped.gov.ph/2025/06/24/june-24-2025-do-019-s-2025-amended-qualification-standards-for-teacher-i-iii-master-teacher-i-iv-and-school-principal-i-iv-positions-and-the-qualification-standards-for-newly-created-t/'
+        url: 'https://www.deped.gov.ph/wp-content/uploads/DO_s2025_019r.pdf'
+      },
+      {
+        // README D36: title italicized (plain in the PDF).
+        text: 'Department of Education, Schools Division of Imus City. (2026, January 16). *Division Memorandum No. 045, s. 2026: Call for application for Teacher I position for school year (SY) 2026-27*.',
+        url: 'https://depedimuscity.com/portal/uploads/DM_045_S_2026.pdf'
       },
       {
         text: 'European Union. (2024). Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). *Official Journal of the European Union*, L 2024/1689.',
         url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj'
       },
       {
-        text: 'Martinez, A. L. S. (2025). [Confirm article title]. *BusinessWorld*.',
-        url: 'https://www.bworldonline.com/?p=676790',
-        flag: 'bracket'
+        text: 'Martinez, A. L. S. (2025, June 3). PHL still lacks around 65,000 teachers, says group. *BusinessWorld*.',
+        url: 'https://www.bworldonline.com/?p=676790'
       },
       {
         text: 'Raghavan, M., Barocas, S., Kleinberg, J., & Levy, K. (2020). Mitigating bias in algorithmic hiring: Evaluating claims and practices. In *Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency* (pp. 469–481). Association for Computing Machinery.',
@@ -220,14 +229,6 @@
       {
         text: 'Republic of the Philippines. (2012). *Data Privacy Act of 2012* (Republic Act No. 10173).',
         url: 'https://www.privacy.gov.ph/data-privacy-act/'
-      },
-      {
-        text: 'Sarao, Z. (2025, December 3). DepEd hiring over 32,000 teachers in 2026. *Inquirer.net*.',
-        url: 'https://newsinfo.inquirer.net/?p=2150164'
-      },
-      {
-        text: 'Schools Division Office of Valenzuela City. (n.d.). *Frequently asked questions*.',
-        url: 'https://sites.google.com/view/sdo-valenzuela-rsp/faqs'
       },
       {
         text: 'Schwartz, R., Dodge, J., Smith, N. A., & Etzioni, O. (2020). Green AI. *Communications of the ACM, 63*(12), 54–63.',
