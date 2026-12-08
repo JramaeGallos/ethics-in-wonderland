@@ -39,18 +39,18 @@
     matrixIntro: 'Points each option adds. A blank cell adds 0.', // README D30
     matrixScroll: 'Scoring matrix (scrolls sideways)',
     optionCol: 'Decision / option',
-    // Grouped notes (README D31): one weight method, course concepts per decision.
+    // Grouped notes (README D31): one weight method. Course concepts point to
+    // Ethical frameworks (D41).
     weightsSetTitle: 'How the weights were set',
     conceptsTitle: 'Course concepts',
-    conceptsCaption: 'Course concepts each decision applies',
-    decisionCol: 'Decision',
+    conceptsBefore: 'The course concepts each decision applies are set out in ',
+    conceptsAfter: ', which names the decisions each principle covers.',
 
     explorerTitle: 'Rule explorer',
     explorerIntro: 'Pick an indicator to see every option that moves it.',
     rulesFor: 'Rules that change',
     because: 'Because',
     weight: 'How the weight was set',
-    concepts: 'Course concepts',
     assumption: 'Rule-specific assumption',
     alsoMoved: 'Interactions that also move this indicator:',
 
@@ -149,11 +149,11 @@
     return s;
   }
 
-  /* README D31, D32: the interaction group's weight and course-concept notes,
-     plus a rule-specific assumption only where one is set. */
+  /* README D31, D32, D41: the interaction group's weight note, plus a
+     rule-specific assumption only where one is set. */
   function notesList(group, assumption) {
     var dl = el('dl', 'notes');
-    var pairs = [[UI.weight, group.weight], [UI.concepts, group.concepts]];
+    var pairs = [[UI.weight, group.weight]];
     if (assumption) pairs.push([UI.assumption, assumption]);
     pairs.forEach(function (p) {
       dl.appendChild(el('dt', null, p[0]));
@@ -268,28 +268,21 @@
     wrap.appendChild(table);
     s.appendChild(wrap);
 
-    // README D31: one explanation of the weights, and course concepts per decision.
+    // README D31: one explanation of the weights. D41: course concepts point to
+    // the Ethical frameworks section (the link opens its tab via followHash).
     var notes = data.matrix.notes;
     s.appendChild(el('h3', 'model__h3', UI.weightsSetTitle));
     var wp = el('p');
     wp.appendChild(textOrPending(notes.weightMethod));
     s.appendChild(wp);
     s.appendChild(el('h3', 'model__h3', UI.conceptsTitle));
-    var t = tableShell(UI.conceptsCaption);
-    headRow(t.table, [UI.decisionCol, UI.concepts]);
-    var cb = el('tbody');
-    data.variables.forEach(function (v, n) {
-      var tr = el('tr');
-      var th = el('th', null, (n + 1) + '. ' + v.name);
-      th.setAttribute('scope', 'row');
-      tr.appendChild(th);
-      var td = el('td');
-      td.appendChild(textOrPending(notes.conceptsByVariable[v.id]));
-      tr.appendChild(td);
-      cb.appendChild(tr);
-    });
-    t.table.appendChild(cb);
-    s.appendChild(t.wrap);
+    var cp = el('p');
+    cp.appendChild(document.createTextNode(UI.conceptsBefore));
+    var link = el('a', null, UI.frameworksTitle);
+    link.href = '#frameworks';
+    cp.appendChild(link);
+    cp.appendChild(document.createTextNode(UI.conceptsAfter));
+    s.appendChild(cp);
     return s;
   }
 

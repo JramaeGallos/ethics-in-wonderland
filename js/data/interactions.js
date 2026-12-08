@@ -17,8 +17,8 @@
  *   sourceNote where the source text disagrees with the decision log
  * 5a, 5b and 5c share §II row 5, §III note 5 and the shared Ethical Analysis
  * "Why this matters" and "Trade-off"; each has its own condition analysis.
- * The weight rationale, course concepts and rule-specific assumption for each
- * entry are still to come (DEVELOPMENT.md P10.8).
+ * The weight rationale for each entry is still to come (DEVELOPMENT.md P10.8);
+ * course concepts are covered by the Ethical frameworks section (README D41).
  */
 (function (root) {
   'use strict';
@@ -370,9 +370,8 @@
     }
   ];
 
-  /* Grouped notes for How the Model Works (README D31, D32; P13.3): one
-   * "how the weight was set" and one "course concepts" note per interaction
-   * group. 5a, 5b and 5c share group '5' (the id without its letter). Still to
+  /* Grouped notes for How the Model Works (README D31, D32, D41; P13.3,
+   * P17.1): one "how the weight was set" note per interaction group. 5a, 5b and 5c share group '5' (the id without its letter). Still to
    * be written (DEVELOPMENT.md P10.8): replace a pending value with text.
    * A rule-specific assumption is shown only if set on the interaction itself
    * (x.assumption = '...'). Non-enumerable, so the array is unchanged. */
@@ -382,8 +381,7 @@
     var g = String(x.id).replace(/[a-z]$/, '');
     if (!notesByGroup[g]) {
       notesByGroup[g] = {
-        weight: pendingNote('how the weight was set (P10.8)'),
-        concepts: pendingNote('course concepts (P10.8)')
+        weight: pendingNote('how the weight was set (P10.8)')
       };
     }
   });

@@ -4,8 +4,9 @@
  * (README 2.2–2.4). A cell the table leaves blank is left out here and counts
  * as 0 (README 2.1). A cell the table shows as "0" is written as 0.
  * Layout: matrix[variableId][optionId][indicatorId] = points.
- * How the weights were set and the course concepts are grouped notes below
- * (README D31), still to be written (P10.8); they are not part of this table.
+ * How the weights were set is a grouped note below (README D31), still to be
+ * written (P10.8); it is not part of this table. Course concepts are covered
+ * by the Ethical frameworks section (D41).
  */
 (function (root) {
   'use strict';
@@ -51,9 +52,8 @@
     }
   };
 
-  /* Notes for How the Model Works, grouped (README D31, D32; P13.2):
+  /* Notes for How the Model Works, grouped (README D31, D32, D41; P13.2, P17.1):
    *   weightMethod        one explanation of how the matrix weights were set
-   *   conceptsByVariable  the course concepts each decision variable applies
    *   assumptionByCell    a rule-specific assumption, only where the team has
    *                       one, e.g. assumptionByCell['strictness/strict/fairness']
    * Pending until the team writes them (DEVELOPMENT.md P10.8). Kept as a
@@ -61,12 +61,8 @@
   function pendingNote(ref) { return { status: 'pending', ref: ref }; }
   var notes = {
     weightMethod: pendingNote('how the weights were set (P10.8)'),
-    conceptsByVariable: {},
     assumptionByCell: {}
   };
-  Object.keys(matrix).forEach(function (v) {
-    notes.conceptsByVariable[v] = pendingNote('course concepts (P10.8)');
-  });
   Object.defineProperty(matrix, 'notes', { value: notes, enumerable: false });
 
   root.Sim = root.Sim || {};
