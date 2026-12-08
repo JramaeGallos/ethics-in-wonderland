@@ -518,8 +518,26 @@ body { overflow-wrap: break-word; }
 .gl-heading { margin: 24px 0 8px; font-size: 18px; }
 .gl-empty { margin: 0; padding: 12px 0; border-top: 1px solid var(--ink); color: var(--muted); font-size: 14px; }
 .gl-table .explain__tradeoff { margin: 0; font-size: 14px; }
-.explain__more summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 14px; }
-.explain__more p { font-size: 14px; }
+/* README D42: the Ethical analysis toggle looks like the site's outlined
+   buttons (.btn); open = filled, chevron up. Still a native <summary>. */
+.explain__more { margin-top: 10px; }
+.explain__more summary {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: var(--tap); padding: 8px 14px;
+  border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: 14px; cursor: pointer; list-style: none;
+}
+.explain__more summary::-webkit-details-marker { display: none; }
+.explain__more summary::after {
+  content: ''; width: 7px; height: 7px; margin-top: -4px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.explain__more summary:hover { background: var(--track); }
+.explain__more[open] summary { background: var(--ink); color: var(--on-ink); }
+.explain__more[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.explain__more[open] > p:first-of-type { margin-top: 10px; }
+.explain__more > p { font-size: 14px; padding-left: 12px; border-left: 2px solid var(--rule); }
 /* Phones: one block per row, each cell labelled. */
 @media (max-width: 699px) {
   .gl-table, .gl-table tbody, .gl-table tr, .gl-table td, .gl-table th { display: block; width: auto !important; }
