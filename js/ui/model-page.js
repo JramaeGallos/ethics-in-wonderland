@@ -50,7 +50,6 @@
     explorerIntro: 'Pick an indicator to see every option that moves it.',
     rulesFor: 'Rules that change',
     because: 'Because',
-    weight: 'How the weight was set',
     assumption: 'Rule-specific assumption',
     alsoMoved: 'Interactions that also move this indicator:',
 
@@ -58,6 +57,9 @@
     interactionsIntro:
       'An interaction adds an extra effect when two specific options are chosen together, on top of ' +
       'each option’s own points.',
+    // README D43: interaction weights are explained with the matrix weights.
+    ixWeightsBefore: 'How these adjustments were weighted is explained under ',
+    ixWeightsAfter: ' on the Matrix and rules tab.',
     effect: 'Extra effect',
     rule: 'Rule',
     note: 'How it applies',
@@ -149,18 +151,14 @@
     return s;
   }
 
-  /* README D31, D32, D41: the interaction group's weight note, plus a
-     rule-specific assumption only where one is set. */
-  function notesList(group, assumption) {
+  /* README D32, D43: an interaction shows a rule-specific assumption only
+     where one is set; its weight is explained on Matrix and rules. */
+  function notesList(assumption) {
     var dl = el('dl', 'notes');
-    var pairs = [[UI.weight, group.weight]];
-    if (assumption) pairs.push([UI.assumption, assumption]);
-    pairs.forEach(function (p) {
-      dl.appendChild(el('dt', null, p[0]));
-      var dd = el('dd');
-      dd.appendChild(textOrPending(p[1]));
-      dl.appendChild(dd);
-    });
+    dl.appendChild(el('dt', null, UI.assumption));
+    var dd = el('dd');
+    dd.appendChild(textOrPending(assumption));
+    dl.appendChild(dd);
     return dl;
   }
 
@@ -271,7 +269,9 @@
     // README D31: one explanation of the weights. D41: course concepts point to
     // the Ethical frameworks section (the link opens its tab via followHash).
     var notes = data.matrix.notes;
-    s.appendChild(el('h3', 'model__h3', UI.weightsSetTitle));
+    var wh = el('h3', 'model__h3', UI.weightsSetTitle);
+    wh.id = 'weights-set'; // README D43: linked from the Interactions intro
+    s.appendChild(wh);
     var wp = el('p');
     wp.appendChild(textOrPending(notes.weightMethod));
     s.appendChild(wp);
@@ -394,6 +394,13 @@
   function buildInteractions() {
     var s = section('interactions', UI.interactionsTitle);
     s.appendChild(el('p', null, UI.interactionsIntro));
+    var wp = el('p');
+    wp.appendChild(document.createTextNode(UI.ixWeightsBefore));
+    var wl = el('a', null, UI.weightsSetTitle);
+    wl.href = '#weights-set';
+    wp.appendChild(wl);
+    wp.appendChild(document.createTextNode(UI.ixWeightsAfter));
+    s.appendChild(wp);
     data.interactions.forEach(function (x) {
       var art = el('article', 'ix');
       art.id = 'interaction-' + x.id;
@@ -414,8 +421,7 @@
       d.appendChild(el('h4', null, UI.tradeoff));
       d.appendChild(el('p', null, x.analysis.tradeoff));
       art.appendChild(d);
-      var group = data.interactions.notesByGroup[String(x.id).replace(/[a-z]$/, '')];
-      art.appendChild(notesList(group, x.assumption));
+      if (x.assumption) art.appendChild(notesList(x.assumption));
       s.appendChild(art);
     });
     return s;

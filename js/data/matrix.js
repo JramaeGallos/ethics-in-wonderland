@@ -53,14 +53,16 @@
   };
 
   /* Notes for How the Model Works, grouped (README D31, D32, D41; P13.2, P17.1):
-   *   weightMethod        one explanation of how the matrix weights were set
+   *   weightMethod        one explanation of how the matrix weights and the
+   *                       interaction adjustments were set (D43)
    *   assumptionByCell    a rule-specific assumption, only where the team has
    *                       one, e.g. assumptionByCell['strictness/strict/fairness']
    * Pending until the team writes them (DEVELOPMENT.md P10.8). Kept as a
    * non-enumerable property so the engine and tests see only the variables. */
   function pendingNote(ref) { return { status: 'pending', ref: ref }; }
   var notes = {
-    weightMethod: pendingNote('how the weights were set (P10.8)'),
+    // README D43: also covers the interaction adjustments.
+    weightMethod: pendingNote('how the weights were set, for the matrix and the interaction adjustments (P10.8)'),
     assumptionByCell: {}
   };
   Object.defineProperty(matrix, 'notes', { value: notes, enumerable: false });

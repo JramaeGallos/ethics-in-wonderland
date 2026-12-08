@@ -17,8 +17,9 @@
  *   sourceNote where the source text disagrees with the decision log
  * 5a, 5b and 5c share §II row 5, §III note 5 and the shared Ethical Analysis
  * "Why this matters" and "Trade-off"; each has its own condition analysis.
- * The weight rationale for each entry is still to come (DEVELOPMENT.md P10.8);
- * course concepts are covered by the Ethical frameworks section (README D41).
+ * How the weights were set is one note on Matrix and rules, covering these
+ * adjustments too (README D43); course concepts are covered by the Ethical
+ * frameworks section (README D41).
  */
 (function (root) {
   'use strict';
@@ -370,22 +371,10 @@
     }
   ];
 
-  /* Grouped notes for How the Model Works (README D31, D32, D41; P13.3,
-   * P17.1): one "how the weight was set" note per interaction group. 5a, 5b and 5c share group '5' (the id without its letter). Still to
-   * be written (DEVELOPMENT.md P10.8): replace a pending value with text.
-   * A rule-specific assumption is shown only if set on the interaction itself
-   * (x.assumption = '...'). Non-enumerable, so the array is unchanged. */
-  function pendingNote(ref) { return { status: 'pending', ref: ref }; }
-  var notesByGroup = {};
-  interactions.forEach(function (x) {
-    var g = String(x.id).replace(/[a-z]$/, '');
-    if (!notesByGroup[g]) {
-      notesByGroup[g] = {
-        weight: pendingNote('how the weight was set (P10.8)')
-      };
-    }
-  });
-  Object.defineProperty(interactions, 'notesByGroup', { value: notesByGroup, enumerable: false });
+  /* README D43: no per-interaction weight note; the Matrix and rules
+   * "How the weights were set" note covers the interaction adjustments.
+   * A rule-specific assumption is shown only if set on the interaction
+   * itself (x.assumption = '...', README D32). */
 
   root.Sim = root.Sim || {};
   root.Sim.data = root.Sim.data || {};
