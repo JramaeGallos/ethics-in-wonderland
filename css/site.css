@@ -503,20 +503,20 @@ body { overflow-wrap: break-word; }
 .x--active .x__sub { color: var(--notice-ink); }
 .x__because { margin-top: 4px; }
 
-/* Explanation panel: one table (P11.5, D20). Active interactions first. */
+/* Explanation panel: two tables (P11.5, D20; README D40). */
 .sim__explain { margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 24px; }
 .explain__title { margin-bottom: 16px; }
 .gl-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
 .gl-table thead th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 12px 8px 0; border-bottom: 2px solid var(--ink); }
 .gl-table thead th:first-child { width: 22%; }
-.gl-table thead th:nth-child(2), .gl-table thead th:nth-child(3) { width: 26%; } /* README D39: full gains and losses text */
+.gl-table--interactions thead th:nth-child(2), .gl-table--interactions thead th:nth-child(3) { width: 26%; } /* README D39: full gains and losses text */
 .gl-table td, .gl-row__name { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
 .gl-row__name { font-weight: 400; }
 .gl-row__title { display: block; font-weight: 600; }
 .gl-row__points { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
 .gl-row--interaction .gl-row__name { border-left: 3px solid var(--accent); padding-left: 10px; }
-.gl-group th { text-align: left; padding: 20px 0 8px; font-family: var(--font-head); font-size: 18px; font-weight: 600; border-bottom: 1px solid var(--ink); }
-.gl-group__note { display: block; margin-top: 4px; font-family: var(--font-body); font-size: 14px; font-weight: 400; color: var(--muted); }
+.gl-heading { margin: 24px 0 8px; font-size: 18px; }
+.gl-empty { margin: 0; padding: 12px 0; border-top: 1px solid var(--ink); color: var(--muted); font-size: 14px; }
 .gl-table .explain__tradeoff { margin: 0; font-size: 14px; }
 .explain__more summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 14px; }
 .explain__more p { font-size: 14px; }
