@@ -48,7 +48,7 @@
 
   // P7.1
   function buildReferences() {
-    var s = section('references', L.referencesTitle, L.referencesIntro);
+    var s = section('references', L.referencesTitle); // no intro (README D47)
     var list = el('ol', 'refs__list');
     content.references.forEach(function (ref) {
       var li = el('li');

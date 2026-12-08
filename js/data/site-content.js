@@ -251,11 +251,10 @@
     aiUse: pending('AI-use declaration'),
 
     // Page wording for About this Project (P7; renamed in P11.2, README D10). Section
-    // headings follow the spec's Page 4 list. Only References has an intro line
-    // (README D46).
+    // headings follow the spec's Page 4 list. No section has an intro line
+    // (README D46, D47).
     referencesPage: {
       referencesTitle: 'References',
-      referencesIntro: 'Credible sources supporting the ethical analysis and model design (APA 7th edition).',
       bracketFlag: 'Still to complete',
       aiUseTitle: 'Declaration of AI use',
       contributionsTitle: 'Who did what',
