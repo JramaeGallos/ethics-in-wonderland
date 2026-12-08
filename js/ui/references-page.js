@@ -77,7 +77,7 @@
 
   // P7.2
   function buildAiUse() {
-    var s = section('ai-use', L.aiUseTitle, L.aiUseIntro);
+    var s = section('ai-use', L.aiUseTitle); // no intro (README D46)
     if (isPending(content.aiUse)) {
       var p = el('p');
       p.appendChild(Sim.ui.pending(content.aiUse.ref));
@@ -91,7 +91,7 @@
   // P7.3 (two columns since P11.7, README D24; P12.5, D29): Member |
   // Contribution, where Contribution is the role and what the member does.
   function buildContributions() {
-    var s = section('contributions', L.contributionsTitle, L.contributionsIntro);
+    var s = section('contributions', L.contributionsTitle); // no intro (README D46)
     var wrap = el('div', 'table-scroll');
     var table = el('table', 'contrib');
     var thead = el('thead');

@@ -251,30 +251,29 @@
     aiUse: pending('AI-use declaration'),
 
     // Page wording for About this Project (P7; renamed in P11.2, README D10). Section
-    // headings follow the spec's Page 4 list; the intro lines are site wording.
+    // headings follow the spec's Page 4 list. Only References has an intro line
+    // (README D46).
     referencesPage: {
       referencesTitle: 'References',
       referencesIntro: 'Credible sources supporting the ethical analysis and model design (APA 7th edition).',
       bracketFlag: 'Still to complete',
       aiUseTitle: 'Declaration of AI use',
-      aiUseIntro: 'Which AI tools we used, for what tasks, and how we verified their outputs.',
       contributionsTitle: 'Who did what',
-      contributionsIntro: 'Each member and their specific contributions.',
       // README D24, D29: two columns, Member and Contribution (role + contribution).
       columns: { member: 'Member', contribution: 'Contribution' },
       linkLabel: 'Link' // references show "Link ↗"; full URL on hover and in print (D24)
     },
 
     // Who did what (README D29). Roles from the spec (p. 2); full names are
-    // README D11. Contribution text rewritten from the spec drafts, with counts
+    // README D11; rows sorted by surname as on Home (D46). Contribution text rewritten from the spec drafts, with counts
     // from the Screening Logic (7 indicators, 8 variables, 6 interactions).
     team: [
       {
-        member: 'Maria Rachel M. Saluna',
-        role: 'Project Proposal & Research',
+        member: 'Lovelle P. Aguirre',
+        role: 'Ethical Analysis & Documentation',
         contribution:
-          'Drafts the project proposal, checks DepEd policies against credible references, and prepares the ' +
-          'Home page content.'
+          'Works out the calculations and explanations for the six variable interactions, and documents the ' +
+          'ethical justifications, assumptions, limitations and AI use.'
       },
       {
         member: 'Abigail Joyce P. Bailon',
@@ -291,18 +290,18 @@
           'scoring matrix and dashboard specifications.'
       },
       {
-        member: 'Lovelle P. Aguirre',
-        role: 'Ethical Analysis & Documentation',
-        contribution:
-          'Works out the calculations and explanations for the six variable interactions, and documents the ' +
-          'ethical justifications, assumptions, limitations and AI use.'
-      },
-      {
         member: 'Jramae A. Gallos',
         role: 'Website Development & Integration',
         contribution:
           'Designs and builds the four pages, implements the simulator, brings the group\'s work together, and ' +
           'deploys the site on GitHub Pages.'
+      },
+      {
+        member: 'Maria Rachel M. Saluna',
+        role: 'Project Proposal & Research',
+        contribution:
+          'Drafts the project proposal, checks DepEd policies against credible references, and prepares the ' +
+          'Home page content.'
       }
     ],
 
