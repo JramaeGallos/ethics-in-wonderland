@@ -49,7 +49,6 @@
     tradeoff: 'Trade-off',
     analysis: 'Ethical analysis',
     justification: 'Ethical justification',
-    arrowFadeMs: 5000 // README D4
   };
 
   var state = {
@@ -60,7 +59,6 @@
     applicantNote: false
   };
   var last = null;  // last computeIndicators result
-  var arrowTimer = null;
 
   // ---------- helpers ----------------------------------------------------
 
@@ -355,14 +353,7 @@
         }
       }
     });
-    if (change) {
-      clearTimeout(arrowTimer);
-      arrowTimer = setTimeout(function () {
-        Object.keys(rows).forEach(function (id) {
-          rows[id].growth.className = rows[id].growth.className.replace(' is-visible', '');
-        });
-      }, UI.arrowFadeMs);
-    }
+    // README D59: arrows stay until the next decision change replaces them.
   }
 
   function announce(change) {
