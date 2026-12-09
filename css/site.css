@@ -516,21 +516,31 @@ body { overflow-wrap: break-word; }
 .x--active .x__sub { color: var(--notice-ink); }
 .x__because { margin-top: 4px; }
 
-/* Explanation panel: two tables (P11.5, D20; README D40). */
-.sim__explain { margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 24px; }
+/* Explanation card about the last click (P27.1, README D51). */
+.sim__explain { margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 24px; scroll-margin-top: calc(var(--header-pin, 100px) + 12px); }
 .explain__title { margin-bottom: 16px; }
-.gl-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
-.gl-table thead th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 12px 8px 0; border-bottom: 2px solid var(--ink); }
-.gl-table thead th:first-child { width: 22%; }
-.gl-table--interactions thead th:nth-child(2), .gl-table--interactions thead th:nth-child(3) { width: 26%; } /* README D39: full gains and losses text */
-.gl-table td, .gl-row__name { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
-.gl-row__name { font-weight: 400; }
-.gl-row__title { display: block; font-weight: 600; }
-.gl-row__points { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
-.gl-row--interaction .gl-row__name { border-left: 3px solid var(--accent); padding-left: 10px; }
-.gl-heading { margin: 24px 0 8px; font-size: 18px; }
-.gl-empty { margin: 0; padding: 12px 0; border-top: 1px solid var(--ink); color: var(--muted); font-size: 14px; }
-.gl-table .explain__tradeoff { margin: 0; font-size: 14px; }
+.explain__title:focus { outline: none; }
+.xcard { border: 1.5px solid var(--rule); background: var(--surface); padding: 16px; max-width: 860px; }
+.xcard__title { font-size: 20px; margin: 0 0 10px; }
+.xcard__subtitle { font-size: 16px; margin: 0 0 6px; }
+.xcard__eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.xcard__hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.xcard__note { margin: 0 0 12px; padding: 8px 12px; background: var(--notice); color: var(--notice-ink); font-size: 14px; }
+.xcard__label { margin: 0 0 4px; font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.xcard__sec { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 12px; }
+.xcard__sec p { margin: 0; }
+.xcard__sub { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 14px 0 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
+.chip { display: inline-block; padding: 2px 10px; border: 1.5px solid var(--rule); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.chip--up { border-color: var(--good); color: var(--good); }
+.chip--down { border-color: var(--bad); color: var(--bad); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.tag { display: inline-block; padding: 1px 10px; border: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+.explain__more > .xcard__label { margin-top: 12px; }
+@media (min-width: 768px) { .xcard { padding: 20px 24px; } }
+/* README D51: an ACTIVE interaction tile opens it in the card. */
+.x__open { align-self: flex-start; min-height: 36px; padding: 4px 12px; border: 1.5px solid var(--notice-ink); background: transparent; color: var(--notice-ink); font-size: 13px; font-weight: 600; }
+.x__open:hover { background: var(--surface); }
 /* README D42: the Ethical analysis toggle looks like the site's outlined
    buttons (.btn); open = filled, chevron up. Still a native <summary>. */
 .explain__more { margin-top: 10px; }
@@ -551,17 +561,6 @@ body { overflow-wrap: break-word; }
 .explain__more[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
 .explain__more[open] > p:first-of-type { margin-top: 10px; }
 .explain__more > p { font-size: 14px; padding-left: 12px; border-left: 2px solid var(--rule); }
-/* Phones: one block per row, each cell labelled. */
-@media (max-width: 699px) {
-  .gl-table, .gl-table tbody, .gl-table tr, .gl-table td, .gl-table th { display: block; width: auto !important; }
-  .gl-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .gl-row { padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  .gl-table td, .gl-row__name { padding: 0 0 8px; border: 0; }
-  .gl-row--interaction { border-left: 3px solid var(--accent); padding-left: 10px; }
-  .gl-row--interaction .gl-row__name { border: 0; padding-left: 0; }
-  .gl-table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
-}
-
 @media (min-width: 768px) {
   .card { padding: 20px; }
 }
