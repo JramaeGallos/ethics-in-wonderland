@@ -147,13 +147,16 @@
 
   var root = document.getElementById('refs-root');
   if (!root) return;
-  // README D24: references on the left; AI use and Who did what on the right.
+  // README D24: references on the left, AI use on the right; README D61: Who
+  // did what in a full-width row below both.
   root.className = 'refs__layout';
   var main = el('div', 'refs__main');
   main.appendChild(buildReferences());
   var side = el('div', 'refs__side');
   side.appendChild(buildAiUse());
-  side.appendChild(buildContributions());
+  var full = el('div', 'refs__full');
+  full.appendChild(buildContributions());
   root.appendChild(main);
   root.appendChild(side);
+  root.appendChild(full);
 })();

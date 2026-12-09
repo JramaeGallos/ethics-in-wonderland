@@ -814,6 +814,7 @@ body { overflow-wrap: break-word; }
 .refs__intro { color: var(--muted); }
 /* About layout (P11.7, D24): references left, AI use and Who did what right. */
 .refs__layout { display: grid; gap: 0 48px; }
+.refs__full { grid-column: 1 / -1; } /* README D61: Who did what below both columns */
 @media (min-width: 1000px) {
   .refs__layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
 }
