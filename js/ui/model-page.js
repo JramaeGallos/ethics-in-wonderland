@@ -43,10 +43,9 @@
     // justification and course concepts per decision, from the updated document.
     weightsSetTitle: 'How the weights were set',
     conceptsTitle: 'Ethical justification and course concepts',
-    conceptsCaption: 'Ethical justification and course concepts applied, per decision',
-    decisionCol: 'Decision',
-    justificationCol: 'Ethical justification',
     conceptsCol: 'Course concepts applied',
+    versus: ' vs. ', // README D56: shown as a two-way arrow, read as "vs."
+    scaleLabel: 'Scale from −25 to +25',
     conceptsBefore: 'How these principles shape the model is set out in ',
     conceptsAfter: '.',
 
@@ -274,21 +273,23 @@
     s.appendChild(wh);
     buildWeightMethod(s, notes.weightMethod);
     s.appendChild(el('h3', 'model__h3', UI.conceptsTitle));
-    var ct = tableShell(UI.conceptsCaption);
-    headRow(ct.table, [UI.decisionCol, UI.justificationCol, UI.conceptsCol]);
-    var cb = el('tbody');
+    // README D56: one card per decision (number, name, justification, concept tags).
+    var dl = el('ol', 'dcards');
     data.variables.forEach(function (v, n) {
       var e = data.explanations.variables[v.id];
-      var tr = el('tr');
-      var th = el('th', null, (n + 1) + '. ' + v.name);
-      th.setAttribute('scope', 'row');
-      tr.appendChild(th);
-      tr.appendChild(el('td', null, e.justification));
-      tr.appendChild(el('td', null, e.concepts.join(', ')));
-      cb.appendChild(tr);
+      var li = el('li', 'dcard');
+      li.appendChild(el('span', 'dcard__num', twoDigits(n + 1)));
+      li.appendChild(el('h4', 'dcard__name', v.name));
+      li.appendChild(el('p', 'dcard__text', e.justification));
+      var foot = el('div', 'dcard__foot');
+      foot.appendChild(el('p', 'dcard__label', UI.conceptsCol));
+      var tags = el('ul', 'tags');
+      e.concepts.forEach(function (c) { tags.appendChild(el('li', 'tag', c)); });
+      foot.appendChild(tags);
+      li.appendChild(foot);
+      dl.appendChild(li);
     });
-    ct.table.appendChild(cb);
-    s.appendChild(ct.wrap);
+    s.appendChild(dl);
     var cp = el('p');
     cp.appendChild(document.createTextNode(UI.conceptsBefore));
     var link = el('a', null, UI.frameworksTitle);
@@ -400,6 +401,57 @@
   /* README D50: How the weights were set, as a subheading per section, its
      intro line and a list whose lead labels are bold. A pending note (if the
      value is ever set back to pending) still shows the pending box. */
+  function twoDigits(n) { return (n < 10 ? '0' : '') + n; }
+
+  // Text with signed point values (+20, −25) tinted green or red (README D56).
+  // The words are unchanged; only the numbers get a span.
+  function withPoints(parent, text) {
+    var re = /([+−])(\d+)/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      parent.appendChild(el('span', m[1] === '+' ? 'wpts wpts--up' : 'wpts wpts--down', m[0]));
+      last = re.lastIndex;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    return parent;
+  }
+
+  // "A vs. B" shown as "A <-> B"; screen readers still read "vs.".
+  function versusHeading(label) {
+    var h = el('h5', 'wcard__vs');
+    var parts = label.split(UI.versus);
+    if (parts.length !== 2) { h.textContent = label; return h; }
+    h.appendChild(document.createTextNode(parts[0]));
+    var arrow = el('span', 'wcard__arrow', '↔');
+    arrow.setAttribute('aria-hidden', 'true');
+    h.appendChild(arrow);
+    h.appendChild(el('span', 'visually-hidden', UI.versus));
+    h.appendChild(document.createTextNode(parts[1]));
+    return h;
+  }
+
+  // The −25 to +25 bar (decorative; the band explanations below carry the text).
+  function magnitudeScale(items) {
+    var wrap = el('div', 'wscale');
+    wrap.setAttribute('aria-hidden', 'true');
+    var bar = el('div', 'wscale__bar');
+    // Band names from each label's brackets: "(Primary/Structural Impacts)" -> "Primary".
+    function name(it) { var m = it.label.match(/\(([^/)]+)/); return m ? m[1] : it.label; }
+    var anchor = name(items[0]), secondary = name(items[1]), primary = name(items[2]);
+    [['primary down', primary], ['secondary', secondary], ['anchor', anchor], ['secondary', secondary], ['primary up', primary]]
+      .forEach(function (seg) { bar.appendChild(el('span', 'wscale__seg wscale__seg--' + seg[0].split(' ').join(' wscale__seg--'), seg[1])); });
+    wrap.appendChild(bar);
+    var ticks = el('div', 'wscale__ticks');
+    [-25, -15, -5, 0, 5, 15, 25].forEach(function (v) {
+      var t = el('span', 'wscale__tick', v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0');
+      t.style.left = ((v + 25) * 2) + '%';
+      ticks.appendChild(t);
+    });
+    wrap.appendChild(ticks);
+    return wrap;
+  }
+
+  // README D25/D50, layout D56: numbered parts; trade-off cards; magnitude scale.
   function buildWeightMethod(parent, wm) {
     if (engine.isPending(wm)) {
       var pp = el('p');
@@ -407,17 +459,28 @@
       parent.appendChild(pp);
       return;
     }
-    wm.sections.forEach(function (sec) {
-      parent.appendChild(el('h4', 'model__h4', sec.title));
-      if (sec.intro) parent.appendChild(el('p', null, sec.intro));
-      var ul = el('ul', 'weights-list');
-      sec.items.forEach(function (it) {
-        var li = el('li');
-        li.appendChild(el('strong', null, it.label + ': '));
-        li.appendChild(document.createTextNode(it.text));
-        ul.appendChild(li);
+    wm.sections.forEach(function (sec, n) {
+      var part = el('div', 'wpart');
+      var head = el('h4', 'wpart__head');
+      var m = sec.title.match(/^(\d+)\.\s*(.*)$/);
+      var num = el('span', 'wpart__num', twoDigits(m ? +m[1] : n + 1));
+      head.appendChild(num);
+      head.appendChild(el('span', 'visually-hidden', '. '));
+      head.appendChild(document.createTextNode(m ? m[2] : sec.title));
+      part.appendChild(head);
+      if (sec.intro) part.appendChild(el('p', 'wpart__intro', sec.intro));
+      var isScale = sec.items.length === 3 && sec.items.every(function (it) { return /^(0|±)/.test(it.label); });
+      if (isScale) part.appendChild(magnitudeScale(sec.items));
+      var list = el('ul', isScale ? 'wbands' : 'wcards');
+      sec.items.forEach(function (it, k) {
+        var li = el('li', isScale ? 'wband wband--' + ['anchor', 'secondary', 'primary'][k] : 'wcard');
+        if (isScale) li.appendChild(el('h5', 'wband__label', it.label));
+        else li.appendChild(versusHeading(it.label));
+        li.appendChild(withPoints(el('p', isScale ? 'wband__text' : 'wcard__text'), it.text));
+        list.appendChild(li);
       });
-      parent.appendChild(ul);
+      part.appendChild(list);
+      parent.appendChild(part);
     });
   }
 
