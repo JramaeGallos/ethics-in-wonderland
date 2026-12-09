@@ -369,10 +369,23 @@
     }
   ];
 
-  /* README D43: no per-interaction weight note; the Matrix and rules
-   * "How the weights were set" note covers the interaction adjustments.
-   * A rule-specific assumption is shown only if set on the interaction
-   * itself (x.assumption = '...', README D32). */
+  /* README D50: interaction weights are not explained separately. A
+   * rule-specific assumption is shown only if set on the interaction itself
+   * (x.assumption = '...', README D32). */
+
+  /* README D52: "Core Concepts Applied" from the updated document, word for
+   * word; 5a-5c share Interaction 5's list. */
+  var conceptsByGroup = {
+    '1': ['Justice and Fairness', 'Accountability', 'AI Ethics'],
+    '2': ['Justice and Fairness', 'Equality and Equity', 'Social Inclusion'],
+    '3': ['Accessibility and Inclusivity', 'Equity', 'Selection Quality'],
+    '4': ['Transparency and Explainability', 'Accountability', 'Digital Rights'],
+    '5': ['Data Privacy and Protection', 'Justice and Fairness', 'Accountability', 'Responsible Innovation'],
+    '6': ['Environmental Sustainability', 'Data Privacy and Protection', 'Responsible Innovation']
+  };
+  interactions.forEach(function (x) {
+    x.concepts = conceptsByGroup[String(x.id).replace(/[a-z]$/, '')];
+  });
 
   root.Sim = root.Sim || {};
   root.Sim.data = root.Sim.data || {};

@@ -575,7 +575,7 @@
       [UI.decisionColumn, UI.tradeoff], 'decisions');
     data.variables.forEach(function (v) {
       var opt = state.selection[v.id];
-      opts.tbody.appendChild(explainRow(v.name + ': ' + optionLabel(v, opt), null, data.explanations.options[v.id][opt], null, false));
+      opts.tbody.appendChild(explainRow(v.name + ': ' + optionLabel(v, opt), null, data.explanations.variables[v.id], null, false));
     });
     root.appendChild(opts.table);
   }
