@@ -87,15 +87,9 @@
     return { wrap: wrap, tbody: tbody };
   }
 
-  function labelled(label, text) {
-    var p = el('p', 'contrib__text');
-    p.appendChild(el('span', 'contrib__label', label));
-    p.appendChild(document.createTextNode(text));
-    return p;
-  }
-
   // P7.2; filled in P32.1 (README D57): AI tool | Use, where Use is the part
-  // of the work (bold, like a member's role), the purpose and the review.
+  // of the work (bold, like a member's role), then the purpose and the review
+  // as two bullets without labels (README D60).
   function buildAiUse() {
     var s = section('ai-use', L.aiUseTitle); // no intro (README D46)
     if (isPending(content.aiUse)) {
@@ -112,8 +106,10 @@
       tr.appendChild(name);
       var cell = el('td');
       cell.appendChild(el('strong', null, row.part));
-      cell.appendChild(labelled(L.aiPurpose, row.purpose));
-      cell.appendChild(labelled(L.aiReview, row.review));
+      var ul = el('ul', 'contrib__bullets');
+      ul.appendChild(el('li', null, row.purpose));
+      ul.appendChild(el('li', null, row.review));
+      cell.appendChild(ul);
       tr.appendChild(cell);
       t.tbody.appendChild(tr);
     });

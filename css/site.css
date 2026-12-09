@@ -836,7 +836,8 @@ body { overflow-wrap: break-word; }
 .contrib tbody th { width: 38%; }
 .contrib--ai tbody th { width: 26%; } /* short tool names (README D57) */
 .contrib__text { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.contrib__label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); } /* README D57 */
+.contrib__bullets { margin: 6px 0 0; padding-left: 1.2em; font-size: 14px; line-height: 1.5; color: var(--muted); } /* README D60 */
+.contrib__bullets li + li { margin-top: 6px; }
 /* Phones: one block per member instead of a sideways-scrolling table. */
 @media (max-width: 599px) {
   .contrib thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

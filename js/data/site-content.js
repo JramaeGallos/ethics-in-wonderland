@@ -306,8 +306,6 @@
       columns: { member: 'Member', contribution: 'Contribution' },
       // README D57: laid out like Who did what.
       aiColumns: { tool: 'AI tool', use: 'Use' },
-      aiPurpose: 'Purpose',
-      aiReview: 'How the output was reviewed, verified, and revised',
       linkLabel: 'Link' // references show "Link ↗"; full URL on hover and in print (D24)
     },
 
