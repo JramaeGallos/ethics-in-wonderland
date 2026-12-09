@@ -28,29 +28,27 @@
     saveSnapshot: 'Save snapshot',
     clearSnapshot: 'Clear',
     snapshotLabel: 'vs snapshot',
-    interactionsHeading: 'Variable interactions',
-    active: 'ACTIVE',
-    inactive: 'inactive',
     // README D51: one Explanation card about the last click.
     explainHeading: 'Explanation',
     introHint: 'Click any decision to see what it changes.',
     pointsLabel: 'Points from this change',
     noPoints: 'This option adds the same points as the one before it.',
-    turnedOn: 'Also turned on',
-    turnedOff: 'Also turned off',
+    // README D55: every active interaction as a dropdown in the card.
+    activeHeading: function (n) { return 'Active interactions (' + n + ')'; },
+    noneActive: 'None with these settings.',
+    newBadge: 'Turned on by this change',
+    noLongerActive: 'No longer active',
     removed: 'its adjustment is removed',
     clampNote: 'Scores stay within 0–100, so the scorecard may move less than these points.',
     applicantNote: function (name) {
       return name + ' selected. The scores don’t depend on the applicant; only the screening result changes.';
     },
-    activeEyebrow: 'Active interaction',
     gainsLosses: 'Who gains and who loses',
     gains: 'Who gains',
     losses: 'Who loses',
     tradeoff: 'Trade-off',
     analysis: 'Ethical analysis',
     justification: 'Ethical justification',
-    openTile: 'Explain',
     arrowFadeMs: 5000 // README D4
   };
 
@@ -445,96 +443,16 @@
     }
   }
 
-  // ---------- interactions panel (P4.6; tile grid in P11.4, README D19) ----
-  // One tile per interaction; 5a, 5b and 5c share a tile (same two variables,
-  // one row per bias-audit option). A tile is active when any of its rows fired.
-
-  var interactionTiles = []; // { li, tag, rows: [{ id, row, because }] }
-
-  function buildInteractions() {
-    var card = document.getElementById('sim-interactions');
-    card.appendChild(el('h2', 'card__title', UI.interactionsHeading));
-    var list = el('ul', 'xs');
-    var byGroup = {};
-    data.interactions.forEach(function (x) {
-      var key = x.id.replace(/[a-z]$/, '');
-      var tile = byGroup[key];
-      if (!tile) {
-        tile = byGroup[key] = { li: el('li', 'x'), tag: el('span', 'x__tag'), rows: [], head: el('div', 'x__head'), labels: [] };
-        tile.title = el('span', 'x__label');
-        tile.head.appendChild(tile.title);
-        tile.head.appendChild(tile.tag);
-        // README D51: an ACTIVE tile opens its interaction in the Explanation card.
-        tile.open = el('button', 'x__open', UI.openTile);
-        tile.open.type = 'button';
-        tile.open.hidden = true;
-        tile.open.setAttribute('aria-controls', 'sim-explanations');
-        (function (t) {
-          t.open.addEventListener('click', function () {
-            if (!t.activeId) return;
-            state.focus = { kind: 'interaction', id: t.activeId };
-            state.applicantNote = false;
-            renderExplanation();
-            var h = document.getElementById('explain-title');
-            if (h) { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
-          });
-        })(tile);
-        tile.li.appendChild(tile.head);
-        tile.li.appendChild(tile.open);
-        interactionTiles.push(tile);
-        list.appendChild(tile.li);
-      }
-      tile.labels.push(x.label);
-      var row = el('div', 'x__row');
-      var cond = el('p', 'x__cond', x.condition);
-      row.appendChild(cond);
-      row.appendChild(el('p', 'x__points', pointsText(x.points)));
-      var because = el('p', 'x__because', 'Because: ' + x.because);
-      row.appendChild(because);
-      tile.li.appendChild(row);
-      tile.rows.push({ id: x.id, row: row, because: because, cond: cond });
-    });
-    interactionTiles.forEach(function (t) {
-      // In a shared tile each row starts with its own id (5a, 5b, 5c).
-      if (t.rows.length > 1) t.rows.forEach(function (r) {
-        r.cond.insertBefore(el('span', 'x__sub', r.id + ' · '), r.cond.firstChild);
-      });
-      // "Interaction 1", or "Interaction 5a · 5b · 5c" for a shared tile.
-      t.title.textContent = t.labels[0] + t.labels.slice(1).map(function (l) {
-        return ' · ' + l.replace(/^.*\d/, function (m) { return m.slice(-1); });
-      }).join('');
-    });
-    card.appendChild(list);
-    // The "Read the rules and sources" link was removed in P12.4 (README D28).
-  }
-
-  function updateInteractions(result) {
-    var fired = {};
-    result.firedInteractions.forEach(function (x) { fired[x.id] = true; });
-    interactionTiles.forEach(function (t) {
-      var any = false;
-      t.activeId = null;
-      t.rows.forEach(function (r) {
-        var on = !!fired[r.id];
-        any = any || on;
-        if (on) t.activeId = r.id;
-        r.row.className = 'x__row' + (on ? ' x__row--active' : '');
-        r.because.hidden = !on;
-      });
-      t.li.className = 'x' + (any ? ' x--active' : '');
-      t.tag.textContent = any ? UI.active : UI.inactive;
-      t.open.hidden = !any;
-      if (any) t.open.setAttribute('aria-label', UI.openTile + ' ' + interactionById(t.activeId).label);
-    });
-  }
+  // The Variable interactions tiles card (P4.6, D19) was removed in P30.1
+  // (README D55): the Explanation card lists every active interaction.
 
   // ---------- explanation card (P4.7; one card since P27.1, README D51) ----
-  // Shows only what the last click changed (D54: one set per click, full
-  // width): the decision (old -> new) and its matrix points; a strip for any
-  // interaction it turned on or off; then ONE who gains / who loses /
-  // trade-off: the interaction's when the click turned one on, otherwise the
-  // decision's. Course concepts are on How the Model Works, not here (D54).
-  // An ACTIVE interaction tile opens that interaction.
+  // Shows what the last click changed (README D54, D55): the decision
+  // (old -> new) and its matrix points; its Ethical justification as plain
+  // text; its who gains and who loses and trade-off only when the click turned
+  // no interaction on; then every active interaction as a dropdown (who gains,
+  // who loses, trade-off and Ethical analysis), the ones this click turned on
+  // marked and open. Course concepts are on How the Model Works (D54).
 
   function interactionById(id) {
     for (var i = 0; i < data.interactions.length; i++) if (data.interactions[i].id === id) return data.interactions[i];
@@ -570,47 +488,39 @@
     parent.appendChild(grid);
   }
 
-  // The existing button-style toggle (README D42).
-  function moreButton(label, paragraphs) {
-    var details = el('details', 'explain__more');
-    details.appendChild(el('summary', null, label));
-    paragraphs.forEach(function (t) { details.appendChild(el('p', null, t)); });
-    return details;
+  function justification(card, v) {
+    var d = el('div', 'xcard__sec');
+    d.appendChild(el('h4', 'xcard__label', UI.justification));
+    d.appendChild(el('p', null, data.explanations.variables[v.id].justification));
+    card.appendChild(d);
   }
 
-  function source(label, name) { return label + ' (' + name + ')'; }
-
-  function interactionColumns(parent, x, named) {
-    var e = data.explanations.interactions[x.id];
-    columns(parent, [
-      [named ? source(UI.gains, x.label) : UI.gains, e.gains],
-      [named ? source(UI.losses, x.label) : UI.losses, e.losses],
-      [named ? source(UI.tradeoff, x.label) : UI.tradeoff, e.tradeoff]
-    ]);
-  }
-
-  function decisionColumns(parent, v) {
+  function decisionColumns(card, v) {
     var e = data.explanations.variables[v.id];
-    columns(parent, [[UI.gainsLosses, e.gainsLosses], [UI.tradeoff, e.tradeoff]]);
+    columns(card, [[UI.gainsLosses, e.gainsLosses], [UI.tradeoff, e.tradeoff]]);
   }
 
-  function analysisButton(x) { return moreButton(source(UI.analysis, x.label), x.analysis.paragraphs); }
-  function justificationButton(v) {
-    return moreButton(source(UI.justification, v.name), [data.explanations.variables[v.id].justification]);
-  }
-
-  function buttonRow(parent, buttons) {
-    var row = el('div', 'xcard__buttons');
-    buttons.forEach(function (b) { row.appendChild(b); });
-    parent.appendChild(row);
-  }
-
-  function strip(parent, eyebrow, title, points, sign) {
-    var d = el('div', 'xcard__strip');
-    d.appendChild(el('p', 'xcard__eyebrow', eyebrow));
-    d.appendChild(el('h4', 'xcard__subtitle', title));
-    d.appendChild(chips(points, sign));
-    parent.appendChild(d);
+  // One active interaction: summary = name, condition, points; body = who
+  // gains / who loses / trade-off and the Ethical analysis (README D55).
+  function interactionDropdown(x, isNew) {
+    var e = data.explanations.interactions[x.id];
+    var d = el('details', 'xix');
+    d.open = !!isNew;
+    var sum = el('summary', 'xix__summary');
+    var head = el('span', 'xix__head');
+    head.appendChild(el('span', 'xix__title', x.label + ': ' + x.condition));
+    if (isNew) head.appendChild(el('span', 'xix__new', UI.newBadge));
+    sum.appendChild(head);
+    sum.appendChild(chips(x.points));
+    d.appendChild(sum);
+    var body = el('div', 'xix__body');
+    columns(body, [[UI.gains, e.gains], [UI.losses, e.losses], [UI.tradeoff, e.tradeoff]]);
+    var an = el('div', 'xix__analysis');
+    an.appendChild(el('h4', 'xcard__label', UI.analysis));
+    x.analysis.paragraphs.forEach(function (t) { an.appendChild(el('p', null, t)); });
+    body.appendChild(an);
+    d.appendChild(body);
+    return d;
   }
 
   function renderExplanation() {
@@ -618,77 +528,76 @@
     clear(root);
     var h = el('h2', 'explain__title', UI.explainHeading);
     h.id = 'explain-title';
-    h.tabIndex = -1;
     root.appendChild(h);
     var card = el('div', 'xcard');
     root.appendChild(card);
     var f = state.focus;
+    var on = [], off = [], v;
 
     if (state.applicantNote) {
       card.appendChild(el('p', 'xcard__note', UI.applicantNote(applicantById(state.applicant).name)));
     }
 
-    if (f.kind === 'interaction') {
-      var x = interactionById(f.id);
-      card.appendChild(el('p', 'xcard__eyebrow', UI.activeEyebrow));
-      card.appendChild(el('h3', 'xcard__title', x.label + ': ' + x.condition));
-      card.appendChild(chips(x.points));
-      interactionColumns(card, x, false);
-      buttonRow(card, [analysisButton(x)]);
-      return;
-    }
-
     if (f.kind === 'intro') {
-      var v0 = data.variables[0];
+      v = data.variables[0];
       card.appendChild(el('p', 'xcard__hint', UI.introHint));
-      card.appendChild(el('h3', 'xcard__title', v0.name + ': ' + optionLabel(v0, state.selection[v0.id])));
-      decisionColumns(card, v0);
-      buttonRow(card, [justificationButton(v0)]);
-      return;
-    }
-
-    // A decision change.
-    var v = variableById(f.variable);
-    card.appendChild(el('h3', 'xcard__title', v.name + ': ' + optionLabel(v, f.from) + ' → ' + optionLabel(v, f.to)));
-    var before = data.matrix[v.id][f.from] || {};
-    var after = data.matrix[v.id][f.to] || {};
-    var delta = {};
-    data.indicators.forEach(function (ind) {
-      var d = (after[ind.id] || 0) - (before[ind.id] || 0);
-      if (d) delta[ind.id] = d;
-    });
-    card.appendChild(el('h4', 'xcard__label', UI.pointsLabel));
-    if (Object.keys(delta).length) card.appendChild(chips(delta));
-    else card.appendChild(el('p', null, UI.noPoints));
-
-    // Interactions this click turned on or off, and the points they add.
-    var expected = {};
-    Object.keys(delta).forEach(function (k) { expected[k] = delta[k]; });
-    function add(points, sign) {
-      Object.keys(points).forEach(function (k) { expected[k] = (expected[k] || 0) + sign * points[k]; });
-    }
-    var on = (f.on || []).map(interactionById);
-    on.forEach(function (x) {
-      add(x.points, 1);
-      strip(card, UI.turnedOn, x.label + ': ' + x.condition, x.points, 1);
-    });
-    (f.off || []).forEach(function (id) {
-      var x = interactionById(id);
-      add(x.points, -1);
-      strip(card, UI.turnedOff, x.label + ': ' + x.condition + ' (' + UI.removed + ')', x.points, -1);
-    });
-    // README 3.2: clamping can make the scorecard move less than the points.
-    if (f.change) {
-      var clamped = data.indicators.some(function (ind) {
-        return (expected[ind.id] || 0) !== (f.change[ind.id] || 0);
+      card.appendChild(el('h3', 'xcard__title', v.name + ': ' + optionLabel(v, state.selection[v.id])));
+    } else {
+      // A decision change.
+      v = variableById(f.variable);
+      on = f.on || [];
+      off = f.off || [];
+      card.appendChild(el('h3', 'xcard__title', v.name + ': ' + optionLabel(v, f.from) + ' → ' + optionLabel(v, f.to)));
+      var before = data.matrix[v.id][f.from] || {};
+      var after = data.matrix[v.id][f.to] || {};
+      var delta = {};
+      data.indicators.forEach(function (ind) {
+        var d = (after[ind.id] || 0) - (before[ind.id] || 0);
+        if (d) delta[ind.id] = d;
       });
-      if (clamped) card.appendChild(el('p', 'xcard__note', UI.clampNote));
+      card.appendChild(el('h4', 'xcard__label', UI.pointsLabel));
+      if (Object.keys(delta).length) card.appendChild(chips(delta));
+      else card.appendChild(el('p', null, UI.noPoints));
+      // README 3.2: clamping can make the scorecard move less than the points
+      // (the matrix difference plus interactions turned on, minus those off).
+      if (f.change) {
+        var expected = {};
+        Object.keys(delta).forEach(function (k) { expected[k] = delta[k]; });
+        var add = function (ids, sign) {
+          ids.forEach(function (id) {
+            var pts = interactionById(id).points;
+            Object.keys(pts).forEach(function (k) { expected[k] = (expected[k] || 0) + sign * pts[k]; });
+          });
+        };
+        add(on, 1);
+        add(off, -1);
+        var clamped = data.indicators.some(function (ind) {
+          return (expected[ind.id] || 0) !== (f.change[ind.id] || 0);
+        });
+        if (clamped) card.appendChild(el('p', 'xcard__note', UI.clampNote));
+      }
     }
 
-    // README D54: one who gains / who loses / trade-off per click.
-    if (on.length) on.forEach(function (x) { interactionColumns(card, x, true); });
-    else decisionColumns(card, v);
-    buttonRow(card, on.map(analysisButton).concat([justificationButton(v)]));
+    justification(card, v);
+    // README D54: the decision's own who gains / who loses / trade-off only
+    // when this click turned no interaction on.
+    if (!on.length) decisionColumns(card, v);
+
+    // README D55: every active interaction; the ones this click turned on first.
+    var active = last.firedInteractions.map(function (x) { return x.id; });
+    active.sort(function (a, b) { return (on.indexOf(a) < 0) - (on.indexOf(b) < 0); });
+    var sec = el('div', 'xcard__sec xcard__active');
+    sec.appendChild(el('h4', 'xcard__label', UI.activeHeading(active.length)));
+    if (!active.length) sec.appendChild(el('p', null, UI.noneActive));
+    active.forEach(function (id) { sec.appendChild(interactionDropdown(interactionById(id), on.indexOf(id) >= 0)); });
+    off.forEach(function (id) {
+      var x = interactionById(id);
+      var p = el('div', 'xcard__off');
+      p.appendChild(el('p', null, UI.noLongerActive + ': ' + x.label + ': ' + x.condition + ' (' + UI.removed + ')'));
+      p.appendChild(chips(x.points, -1));
+      sec.appendChild(p);
+    });
+    card.appendChild(sec);
   }
 
   // ---------- update loop (P4.1) -----------------------------------------
@@ -711,7 +620,6 @@
     updateResult();
     updateScorecard(last, change);
     updateCompare();
-    updateInteractions(last);
     renderExplanation();
     if (change) announce(change);
   }
@@ -721,7 +629,6 @@
   buildResult();
   buildScorecard();
   buildCompare();
-  buildInteractions();
   update({ indicatorsChanged: false });
 
   Sim.simulator = { state: state, update: update };

@@ -497,72 +497,42 @@ body { overflow-wrap: break-word; }
 .snap-summary p { margin: 10px 0 0; }
 .snap-summary__list { margin: 4px 0 0; padding-left: 20px; }
 
-/* Interactions panel: a grid of tiles (P11.4, D19). 2 columns on phones,
-   3 from 900px (6 tiles: 1, 2, 3, 4, 5a-5c, 6 fill two full rows). */
-.xs { list-style: none; margin: 0 0 4px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 900px) { .xs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
-.x { border: 1.5px solid var(--rule); padding: 10px 12px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
-.x--active { border: 2px solid var(--accent); background: var(--notice); color: var(--notice-ink); }
-.x__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; font-weight: 600; color: var(--ink); }
-@media (max-width: 599px) { .x { padding: 8px 9px; } .x__head { flex-direction: column; align-items: flex-start; } }
-.x--active .x__head { color: var(--notice-ink); }
-.x__tag { flex: none; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
-.x--active .x__tag { background: var(--accent); color: var(--surface); padding: 1px 6px; }
-.x__row + .x__row { border-top: 1px dashed var(--rule); padding-top: 6px; }
-.x__row--active .x__cond { font-weight: 600; }
-.x__cond, .x__points, .x__because { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
-.x__points { font-variant-numeric: tabular-nums; }
-.x__sub { font-weight: 600; color: var(--ink); }
-.x--active .x__sub { color: var(--notice-ink); }
-.x__because { margin-top: 4px; }
-
-/* Explanation card about the last click (P27.1, README D51; full width, one set per click, D54). */
+/* Explanation card about the last click (P27.1, README D51; full width, one set per click, D54; active interactions as dropdowns, D55). */
 .sim__explain { margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 24px; scroll-margin-top: calc(var(--header-pin, 100px) + 12px); }
 .explain__title { margin-bottom: 16px; }
 .explain__title:focus { outline: none; }
 .xcard { border: 1.5px solid var(--rule); background: var(--surface); padding: 16px; }
 .xcard__title { font-size: 20px; margin: 0 0 10px; }
-.xcard__subtitle { font-size: 16px; margin: 0 0 6px; }
-.xcard__eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
 .xcard__hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .xcard__note { margin: 0 0 12px; padding: 8px 12px; background: var(--notice); color: var(--notice-ink); font-size: 14px; }
 .xcard__label { margin: 0 0 4px; font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .xcard__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 28px; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 12px; }
 .xcard__col p { margin: 0; }
-.xcard__strip { border-left: 3px solid var(--accent); background: var(--notice); color: var(--notice-ink); padding: 8px 12px; margin: 10px 0 4px; }
-.xcard__strip .xcard__eyebrow, .xcard__strip .xcard__subtitle { color: var(--notice-ink); }
-.xcard__strip .chip { background: var(--surface); }
-.xcard__buttons { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: flex-start; }
-.xcard__buttons .explain__more { flex: 1 1 100%; }
-.xcard__buttons .explain__more:not([open]) { flex: 0 0 auto; }
+.xcard__sec { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 12px; }
+.xcard__sec > p { margin: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
 .chip { display: inline-block; padding: 2px 10px; border: 1.5px solid var(--rule); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
 .chip--up { border-color: var(--good); color: var(--good); }
 .chip--down { border-color: var(--bad); color: var(--bad); }
 @media (min-width: 768px) { .xcard { padding: 20px 24px; } }
-/* README D51: an ACTIVE interaction tile opens it in the card. */
-.x__open { align-self: flex-start; min-height: 36px; padding: 4px 12px; border: 1.5px solid var(--notice-ink); background: transparent; color: var(--notice-ink); font-size: 13px; font-weight: 600; }
-.x__open:hover { background: var(--surface); }
-/* README D42: the Ethical analysis toggle looks like the site's outlined
-   buttons (.btn); open = filled, chevron up. Still a native <summary>. */
-.explain__more { margin-top: 10px; }
-.explain__more summary {
-  display: inline-flex; align-items: center; gap: 10px;
-  min-height: var(--tap); padding: 8px 14px;
-  border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink);
-  font-weight: 600; font-size: 14px; cursor: pointer; list-style: none;
-}
-.explain__more summary::-webkit-details-marker { display: none; }
-.explain__more summary::after {
-  content: ''; width: 7px; height: 7px; margin-top: -4px;
-  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-}
-.explain__more summary:hover { background: var(--track); }
-.explain__more[open] summary { background: var(--ink); color: var(--on-ink); }
-.explain__more[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
-.explain__more[open] > p:first-of-type { margin-top: 10px; }
-.explain__more > p { font-size: 14px; padding-left: 12px; border-left: 2px solid var(--rule); }
+/* README D55: each active interaction is a dropdown in the card. */
+.xix { border-left: 3px solid var(--accent); background: var(--notice); color: var(--notice-ink); margin: 10px 0 0; }
+.xix__summary { display: block; padding: 10px 40px 8px 14px; cursor: pointer; list-style: none; position: relative; min-height: var(--tap); }
+.xix__summary::-webkit-details-marker { display: none; }
+.xix__summary::after { content: ''; position: absolute; right: 16px; top: 16px; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.xix[open] > .xix__summary::after { top: 20px; transform: rotate(-135deg); }
+.xix__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+.xix__title { font-family: var(--font-head); font-weight: 700; font-size: 16px; }
+.xix__new { font-size: 12px; font-weight: 600; padding: 1px 8px; background: var(--surface); border: 1px solid var(--notice-ink); }
+.xix .chip { background: var(--surface); }
+.xix .chips { margin: 0; }
+.xix__body { padding: 0 14px 14px; }
+.xix__body .xcard__cols { border-top-color: var(--notice-ink); }
+.xix .xcard__label { color: var(--notice-ink); }
+.xix__analysis { border-top: 1px solid var(--notice-ink); margin-top: 12px; padding-top: 10px; }
+.xix__analysis p { margin: 0 0 8px; }
+.xcard__off { margin-top: 10px; padding: 8px 14px; border-left: 3px solid var(--rule); }
+.xcard__off p { margin: 0 0 6px; }
 @media (min-width: 768px) {
   .card { padding: 20px; }
 }
@@ -850,7 +820,7 @@ body { overflow-wrap: break-word; }
     hyphens: auto;
     -webkit-hyphens: auto;
   }
-  .page :is(td, th, .video, .notice, .result__badge, .compare, .scale, .x, .xcard__col) p,
+  .page :is(td, th, .video, .notice, .result__badge, .compare, .scale, .xcard__col, .xix__analysis) p,
   .page p:is(.notice, .result__badge, .card__eyebrow, .scale) {
     text-align: inherit;
     hyphens: manual;
