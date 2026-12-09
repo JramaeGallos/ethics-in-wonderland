@@ -57,9 +57,6 @@
     interactionsIntro:
       'An interaction adds an extra effect when two specific options are chosen together, on top of ' +
       'each option’s own points.',
-    // README D43: interaction weights are explained with the matrix weights.
-    ixWeightsBefore: 'How these adjustments were weighted is explained under ',
-    ixWeightsAfter: ' on the Matrix and rules tab.',
     effect: 'Extra effect',
     rule: 'Rule',
     note: 'How it applies',
@@ -269,11 +266,9 @@
     // the Ethical frameworks section (the link opens its tab via followHash).
     var notes = data.matrix.notes;
     var wh = el('h3', 'model__h3', UI.weightsSetTitle);
-    wh.id = 'weights-set'; // README D43: linked from the Interactions intro
+    wh.id = 'weights-set';
     s.appendChild(wh);
-    var wp = el('p');
-    wp.appendChild(textOrPending(notes.weightMethod));
-    s.appendChild(wp);
+    buildWeightMethod(s, notes.weightMethod);
     s.appendChild(el('h3', 'model__h3', UI.conceptsTitle));
     var cp = el('p');
     cp.appendChild(document.createTextNode(UI.conceptsBefore));
@@ -383,6 +378,30 @@
 
   // ---------- P5.4 interactions ------------------------------------------
 
+  /* README D50: How the weights were set, as a subheading per section, its
+     intro line and a list whose lead labels are bold. A pending note (if the
+     value is ever set back to pending) still shows the pending box. */
+  function buildWeightMethod(parent, wm) {
+    if (engine.isPending(wm)) {
+      var pp = el('p');
+      pp.appendChild(Sim.ui.pending(wm.ref));
+      parent.appendChild(pp);
+      return;
+    }
+    wm.sections.forEach(function (sec) {
+      parent.appendChild(el('h4', 'model__h4', sec.title));
+      if (sec.intro) parent.appendChild(el('p', null, sec.intro));
+      var ul = el('ul', 'weights-list');
+      sec.items.forEach(function (it) {
+        var li = el('li');
+        li.appendChild(el('strong', null, it.label + ': '));
+        li.appendChild(document.createTextNode(it.text));
+        ul.appendChild(li);
+      });
+      parent.appendChild(ul);
+    });
+  }
+
   function para(parent, label, text, cls) {
     var p = el('p', cls || null);
     if (label) p.appendChild(el('strong', null, label + ': '));
@@ -393,13 +412,7 @@
   function buildInteractions() {
     var s = section('interactions', UI.interactionsTitle);
     s.appendChild(el('p', null, UI.interactionsIntro));
-    var wp = el('p');
-    wp.appendChild(document.createTextNode(UI.ixWeightsBefore));
-    var wl = el('a', null, UI.weightsSetTitle);
-    wl.href = '#weights-set';
-    wp.appendChild(wl);
-    wp.appendChild(document.createTextNode(UI.ixWeightsAfter));
-    s.appendChild(wp);
+    // README D50: no pointer to How the weights were set (matrix weights only).
     data.interactions.forEach(function (x) {
       var art = el('article', 'ix');
       art.id = 'interaction-' + x.id;
