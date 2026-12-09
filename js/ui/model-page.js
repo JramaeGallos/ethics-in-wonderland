@@ -39,12 +39,16 @@
     matrixIntro: 'Points each option adds. A blank cell adds 0.', // README D30
     matrixScroll: 'Scoring matrix (scrolls sideways)',
     optionCol: 'Decision / option',
-    // Grouped notes (README D31): one weight method. Course concepts point to
-    // Ethical frameworks (D41).
+    // Grouped notes (README D31): one weight method. README D53: ethical
+    // justification and course concepts per decision, from the updated document.
     weightsSetTitle: 'How the weights were set',
-    conceptsTitle: 'Course concepts',
-    conceptsBefore: 'The course concepts each decision applies are set out in ',
-    conceptsAfter: ', which names the decisions each principle covers.',
+    conceptsTitle: 'Ethical justification and course concepts',
+    conceptsCaption: 'Ethical justification and course concepts applied, per decision',
+    decisionCol: 'Decision',
+    justificationCol: 'Ethical justification',
+    conceptsCol: 'Course concepts applied',
+    conceptsBefore: 'How these principles shape the model is set out in ',
+    conceptsAfter: '.',
 
     explorerTitle: 'Rule explorer',
     explorerIntro: 'Pick an indicator to see every option that moves it.',
@@ -270,6 +274,21 @@
     s.appendChild(wh);
     buildWeightMethod(s, notes.weightMethod);
     s.appendChild(el('h3', 'model__h3', UI.conceptsTitle));
+    var ct = tableShell(UI.conceptsCaption);
+    headRow(ct.table, [UI.decisionCol, UI.justificationCol, UI.conceptsCol]);
+    var cb = el('tbody');
+    data.variables.forEach(function (v, n) {
+      var e = data.explanations.variables[v.id];
+      var tr = el('tr');
+      var th = el('th', null, (n + 1) + '. ' + v.name);
+      th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      tr.appendChild(el('td', null, e.justification));
+      tr.appendChild(el('td', null, e.concepts.join(', ')));
+      cb.appendChild(tr);
+    });
+    ct.table.appendChild(cb);
+    s.appendChild(ct.wrap);
     var cp = el('p');
     cp.appendChild(document.createTextNode(UI.conceptsBefore));
     var link = el('a', null, UI.frameworksTitle);
@@ -423,6 +442,7 @@
       para(art, UI.because, x.because);
       para(art, UI.note, x.note);
       para(art, UI.evidence, x.evidence || UI.noEvidence);
+      para(art, UI.conceptsCol, x.concepts.join(', ')); // README D53
 
       var d = el('details', 'ix__more');
       d.appendChild(el('summary', null, UI.analysis + ': ' + x.analysis.condition));
