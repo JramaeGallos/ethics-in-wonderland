@@ -516,27 +516,29 @@ body { overflow-wrap: break-word; }
 .x--active .x__sub { color: var(--notice-ink); }
 .x__because { margin-top: 4px; }
 
-/* Explanation card about the last click (P27.1, README D51). */
+/* Explanation card about the last click (P27.1, README D51; full width, one set per click, D54). */
 .sim__explain { margin-top: 40px; border-top: 2px solid var(--ink); padding-top: 24px; scroll-margin-top: calc(var(--header-pin, 100px) + 12px); }
 .explain__title { margin-bottom: 16px; }
 .explain__title:focus { outline: none; }
-.xcard { border: 1.5px solid var(--rule); background: var(--surface); padding: 16px; max-width: 860px; }
+.xcard { border: 1.5px solid var(--rule); background: var(--surface); padding: 16px; }
 .xcard__title { font-size: 20px; margin: 0 0 10px; }
 .xcard__subtitle { font-size: 16px; margin: 0 0 6px; }
 .xcard__eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
 .xcard__hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .xcard__note { margin: 0 0 12px; padding: 8px 12px; background: var(--notice); color: var(--notice-ink); font-size: 14px; }
 .xcard__label { margin: 0 0 4px; font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.xcard__sec { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 12px; }
-.xcard__sec p { margin: 0; }
-.xcard__sub { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 14px 0 4px; }
+.xcard__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 28px; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 12px; }
+.xcard__col p { margin: 0; }
+.xcard__strip { border-left: 3px solid var(--accent); background: var(--notice); color: var(--notice-ink); padding: 8px 12px; margin: 10px 0 4px; }
+.xcard__strip .xcard__eyebrow, .xcard__strip .xcard__subtitle { color: var(--notice-ink); }
+.xcard__strip .chip { background: var(--surface); }
+.xcard__buttons { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: flex-start; }
+.xcard__buttons .explain__more { flex: 1 1 100%; }
+.xcard__buttons .explain__more:not([open]) { flex: 0 0 auto; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
 .chip { display: inline-block; padding: 2px 10px; border: 1.5px solid var(--rule); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
 .chip--up { border-color: var(--good); color: var(--good); }
 .chip--down { border-color: var(--bad); color: var(--bad); }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.tag { display: inline-block; padding: 1px 10px; border: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
-.explain__more > .xcard__label { margin-top: 12px; }
 @media (min-width: 768px) { .xcard { padding: 20px 24px; } }
 /* README D51: an ACTIVE interaction tile opens it in the card. */
 .x__open { align-self: flex-start; min-height: 36px; padding: 4px 12px; border: 1.5px solid var(--notice-ink); background: transparent; color: var(--notice-ink); font-size: 13px; font-weight: 600; }
@@ -848,7 +850,7 @@ body { overflow-wrap: break-word; }
     hyphens: auto;
     -webkit-hyphens: auto;
   }
-  .page :is(td, th, .video, .notice, .result__badge, .compare, .scale, .x) p,
+  .page :is(td, th, .video, .notice, .result__badge, .compare, .scale, .x, .xcard__col) p,
   .page p:is(.notice, .result__badge, .card__eyebrow, .scale) {
     text-align: inherit;
     hyphens: manual;

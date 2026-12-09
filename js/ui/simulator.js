@@ -36,8 +36,8 @@
     introHint: 'Click any decision to see what it changes.',
     pointsLabel: 'Points from this change',
     noPoints: 'This option adds the same points as the one before it.',
-    turnedOn: 'This change also turned on',
-    turnedOff: 'This change also turned off',
+    turnedOn: 'Also turned on',
+    turnedOff: 'Also turned off',
     removed: 'its adjustment is removed',
     clampNote: 'Scores stay within 0–100, so the scorecard may move less than these points.',
     applicantNote: function (name) {
@@ -50,7 +50,6 @@
     tradeoff: 'Trade-off',
     analysis: 'Ethical analysis',
     justification: 'Ethical justification',
-    conceptsLabel: 'Course concepts applied',
     openTile: 'Explain',
     arrowFadeMs: 5000 // README D4
   };
@@ -530,10 +529,12 @@
   }
 
   // ---------- explanation card (P4.7; one card since P27.1, README D51) ----
-  // Shows only what the last click changed: the decision (old -> new), the
-  // matrix points that change adds, any interaction it turned on or off, and
-  // that decision's who gains and who loses, trade-off and ethical
-  // justification (D52). An ACTIVE interaction tile opens that interaction.
+  // Shows only what the last click changed (D54: one set per click, full
+  // width): the decision (old -> new) and its matrix points; a strip for any
+  // interaction it turned on or off; then ONE who gains / who loses /
+  // trade-off: the interaction's when the click turned one on, otherwise the
+  // decision's. Course concepts are on How the Model Works, not here (D54).
+  // An ACTIVE interaction tile opens that interaction.
 
   function interactionById(id) {
     for (var i = 0; i < data.interactions.length; i++) if (data.interactions[i].id === id) return data.interactions[i];
@@ -557,46 +558,59 @@
     return row;
   }
 
-  function section(parent, label, text) {
-    var d = el('div', 'xcard__sec');
-    d.appendChild(el('h4', 'xcard__label', label));
-    d.appendChild(el('p', null, text));
-    parent.appendChild(d);
+  // Side-by-side columns (stack on phones): [[label, text], ...].
+  function columns(parent, cols) {
+    var grid = el('div', 'xcard__cols');
+    cols.forEach(function (c) {
+      var d = el('div', 'xcard__col');
+      d.appendChild(el('h4', 'xcard__label', c[0]));
+      d.appendChild(el('p', null, c[1]));
+      grid.appendChild(d);
+    });
+    parent.appendChild(grid);
   }
 
-  function tags(list) {
-    var p = el('p', 'tags');
-    p.appendChild(el('span', 'visually-hidden', UI.conceptsLabel + ': '));
-    list.forEach(function (c) { p.appendChild(el('span', 'tag', c)); });
-    return p;
-  }
-
-  // The existing button-style toggle (README D42) holding paragraphs and tags.
-  function moreButton(label, paragraphs, concepts) {
+  // The existing button-style toggle (README D42).
+  function moreButton(label, paragraphs) {
     var details = el('details', 'explain__more');
     details.appendChild(el('summary', null, label));
     paragraphs.forEach(function (t) { details.appendChild(el('p', null, t)); });
-    if (concepts) {
-      details.appendChild(el('h4', 'xcard__label', UI.conceptsLabel));
-      details.appendChild(tags(concepts));
-    }
     return details;
   }
 
-  // Who gains / who loses / trade-off and the analysis of one interaction.
-  function interactionBody(parent, x) {
+  function source(label, name) { return label + ' (' + name + ')'; }
+
+  function interactionColumns(parent, x, named) {
     var e = data.explanations.interactions[x.id];
-    section(parent, UI.gains, e.gains);
-    section(parent, UI.losses, e.losses);
-    section(parent, UI.tradeoff, e.tradeoff);
-    parent.appendChild(moreButton(UI.analysis, x.analysis.paragraphs, x.concepts));
+    columns(parent, [
+      [named ? source(UI.gains, x.label) : UI.gains, e.gains],
+      [named ? source(UI.losses, x.label) : UI.losses, e.losses],
+      [named ? source(UI.tradeoff, x.label) : UI.tradeoff, e.tradeoff]
+    ]);
   }
 
-  function decisionBody(card, v) {
+  function decisionColumns(parent, v) {
     var e = data.explanations.variables[v.id];
-    section(card, UI.gainsLosses, e.gainsLosses);
-    section(card, UI.tradeoff, e.tradeoff);
-    card.appendChild(moreButton(UI.justification, [e.justification], e.concepts));
+    columns(parent, [[UI.gainsLosses, e.gainsLosses], [UI.tradeoff, e.tradeoff]]);
+  }
+
+  function analysisButton(x) { return moreButton(source(UI.analysis, x.label), x.analysis.paragraphs); }
+  function justificationButton(v) {
+    return moreButton(source(UI.justification, v.name), [data.explanations.variables[v.id].justification]);
+  }
+
+  function buttonRow(parent, buttons) {
+    var row = el('div', 'xcard__buttons');
+    buttons.forEach(function (b) { row.appendChild(b); });
+    parent.appendChild(row);
+  }
+
+  function strip(parent, eyebrow, title, points, sign) {
+    var d = el('div', 'xcard__strip');
+    d.appendChild(el('p', 'xcard__eyebrow', eyebrow));
+    d.appendChild(el('h4', 'xcard__subtitle', title));
+    d.appendChild(chips(points, sign));
+    parent.appendChild(d);
   }
 
   function renderExplanation() {
@@ -619,7 +633,8 @@
       card.appendChild(el('p', 'xcard__eyebrow', UI.activeEyebrow));
       card.appendChild(el('h3', 'xcard__title', x.label + ': ' + x.condition));
       card.appendChild(chips(x.points));
-      interactionBody(card, x);
+      interactionColumns(card, x, false);
+      buttonRow(card, [analysisButton(x)]);
       return;
     }
 
@@ -627,7 +642,8 @@
       var v0 = data.variables[0];
       card.appendChild(el('p', 'xcard__hint', UI.introHint));
       card.appendChild(el('h3', 'xcard__title', v0.name + ': ' + optionLabel(v0, state.selection[v0.id])));
-      decisionBody(card, v0);
+      decisionColumns(card, v0);
+      buttonRow(card, [justificationButton(v0)]);
       return;
     }
 
@@ -651,24 +667,15 @@
     function add(points, sign) {
       Object.keys(points).forEach(function (k) { expected[k] = (expected[k] || 0) + sign * points[k]; });
     }
-    (f.on || []).forEach(function (id) {
-      var x = interactionById(id);
+    var on = (f.on || []).map(interactionById);
+    on.forEach(function (x) {
       add(x.points, 1);
-      var sub = el('div', 'xcard__sub');
-      sub.appendChild(el('p', 'xcard__eyebrow', UI.turnedOn));
-      sub.appendChild(el('h4', 'xcard__subtitle', x.label + ': ' + x.condition));
-      sub.appendChild(chips(x.points));
-      interactionBody(sub, x);
-      card.appendChild(sub);
+      strip(card, UI.turnedOn, x.label + ': ' + x.condition, x.points, 1);
     });
     (f.off || []).forEach(function (id) {
       var x = interactionById(id);
       add(x.points, -1);
-      var sub = el('div', 'xcard__sub');
-      sub.appendChild(el('p', 'xcard__eyebrow', UI.turnedOff));
-      sub.appendChild(el('h4', 'xcard__subtitle', x.label + ': ' + x.condition + ' (' + UI.removed + ')'));
-      sub.appendChild(chips(x.points, -1));
-      card.appendChild(sub);
+      strip(card, UI.turnedOff, x.label + ': ' + x.condition + ' (' + UI.removed + ')', x.points, -1);
     });
     // README 3.2: clamping can make the scorecard move less than the points.
     if (f.change) {
@@ -678,7 +685,10 @@
       if (clamped) card.appendChild(el('p', 'xcard__note', UI.clampNote));
     }
 
-    decisionBody(card, v);
+    // README D54: one who gains / who loses / trade-off per click.
+    if (on.length) on.forEach(function (x) { interactionColumns(card, x, true); });
+    else decisionColumns(card, v);
+    buttonRow(card, on.map(analysisButton).concat([justificationButton(v)]));
   }
 
   // ---------- update loop (P4.1) -----------------------------------------
