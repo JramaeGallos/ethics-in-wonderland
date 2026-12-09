@@ -39,13 +39,6 @@
     });
   }
 
-  /* Plain text, or a list of paragraphs, once a pending value is filled. */
-  function appendFilled(parent, value) {
-    (Array.isArray(value) ? value : [value]).forEach(function (para) {
-      parent.appendChild(el('p', null, para));
-    });
-  }
-
   // P7.1
   function buildReferences() {
     var s = section('references', L.referencesTitle); // no intro (README D47)
@@ -75,16 +68,56 @@
     return s;
   }
 
-  // P7.2
+  // Two-column table in the Who did what style (README D24, D29, D57).
+  function twoColumnTable(headings, modifier) {
+    var wrap = el('div', 'table-scroll');
+    var table = el('table', modifier ? 'contrib contrib--' + modifier : 'contrib');
+    var thead = el('thead');
+    var head = el('tr');
+    headings.forEach(function (text) {
+      var th = el('th', null, text);
+      th.scope = 'col';
+      head.appendChild(th);
+    });
+    thead.appendChild(head);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return { wrap: wrap, tbody: tbody };
+  }
+
+  function labelled(label, text) {
+    var p = el('p', 'contrib__text');
+    p.appendChild(el('span', 'contrib__label', label));
+    p.appendChild(document.createTextNode(text));
+    return p;
+  }
+
+  // P7.2; filled in P32.1 (README D57): AI tool | Use, where Use is the part
+  // of the work (bold, like a member's role), the purpose and the review.
   function buildAiUse() {
     var s = section('ai-use', L.aiUseTitle); // no intro (README D46)
     if (isPending(content.aiUse)) {
       var p = el('p');
       p.appendChild(Sim.ui.pending(content.aiUse.ref));
       s.appendChild(p);
-    } else {
-      appendFilled(s, content.aiUse);
+      return s;
     }
+    var t = twoColumnTable([L.aiColumns.tool, L.aiColumns.use], 'ai');
+    content.aiUse.forEach(function (row) {
+      var tr = el('tr');
+      var name = el('th', null, row.tool);
+      name.scope = 'row';
+      tr.appendChild(name);
+      var cell = el('td');
+      cell.appendChild(el('strong', null, row.part));
+      cell.appendChild(labelled(L.aiPurpose, row.purpose));
+      cell.appendChild(labelled(L.aiReview, row.review));
+      tr.appendChild(cell);
+      t.tbody.appendChild(tr);
+    });
+    s.appendChild(t.wrap);
     return s;
   }
 
@@ -92,19 +125,8 @@
   // Contribution, where Contribution is the role and what the member does.
   function buildContributions() {
     var s = section('contributions', L.contributionsTitle); // no intro (README D46)
-    var wrap = el('div', 'table-scroll');
-    var table = el('table', 'contrib');
-    var thead = el('thead');
-    var head = el('tr');
-    ['member', 'contribution'].forEach(function (key) {
-      var th = el('th', null, L.columns[key]);
-      th.scope = 'col';
-      head.appendChild(th);
-    });
-    thead.appendChild(head);
-    table.appendChild(thead);
-
-    var tbody = el('tbody');
+    var t = twoColumnTable([L.columns.member, L.columns.contribution]);
+    var tbody = t.tbody;
     content.team.forEach(function (person) {
       var tr = el('tr');
       var name = el('th', null, person.member);
@@ -116,9 +138,7 @@
       tr.appendChild(cell);
       tbody.appendChild(tr);
     });
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-    s.appendChild(wrap);
+    s.appendChild(t.wrap);
 
     if (isPending(content.members)) {
       var names = el('p', 'refs__intro');

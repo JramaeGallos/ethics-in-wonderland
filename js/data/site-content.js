@@ -10,7 +10,7 @@
  *   frameworks, assumptions, limitations, conclusion   Ethical Analysis.
  * Pending (pending pattern; see DEVELOPMENT.md):
  *   video        YouTube link (P10.5)
- *   aiUse        AI-use declaration (P10.6)
+ *   aiUse        AI-use declaration: [{ tool, purpose, part, review }] (P10.6, README D57)
  *   contributions  member contributions (P10.3, P10.6)
  */
 (function (root) {
@@ -110,15 +110,16 @@
           text: 'Larger AI models and bigger data stores use more energy and storage.'
         }
       ],
+      // README D58: each entry ends with a period.
       stakeholders: [
         'Applicants, especially new graduates, applicants with disabilities, and applicants from ' +
-          'remote or low-connectivity areas',
-        'DepEd evaluators, school division HR staff, and selection boards',
-        'School heads and teachers who work alongside new hires',
-        'Learners, families and communities, who depend on who gets hired and how fast',
-        'The public and taxpayers, who fund the system and expect fair, merit-based hiring',
-        'System developers and vendors, who are responsible for how the tool is built',
-        'The environment, which bears the energy and storage cost of computing'
+          'remote or low-connectivity areas.',
+        'DepEd evaluators, school division HR staff, and selection boards.',
+        'School heads and teachers who work alongside new hires.',
+        'Learners, families and communities, who depend on who gets hired and how fast.',
+        'The public and taxpayers, who fund the system and expect fair, merit-based hiring.',
+        'System developers and vendors, who are responsible for how the tool is built.',
+        'The environment, which bears the energy and storage cost of computing.'
       ],
       // README D25: numbered steps, then the last two sentences as a note.
       howToUse: {
@@ -247,7 +248,51 @@
       }
     ],
 
-    aiUse: pending('AI-use declaration'),
+    // README D57: the team's AI-use table (IS201 Ethics in Wonderland Final
+    // Project (2).pdf, Dec 9), word for word. Shown as written, including
+    // Claude's purpose (no closing words) and "screening logi." (team notes).
+    aiUse: [
+      {
+        tool: 'ChatGPT',
+        purpose:
+          'Asked feedback for the drafted rules and interactions.',
+        part: 'Screening Logic',
+        review:
+          'Output was verified by reviewing the document carefully and tested the logic by ' +
+          'relating some real life scenarios to validate if the rules make sense.'
+      },
+      {
+        tool: 'Claude',
+        purpose:
+          'To check factual statements and sources about DepEd Teacher I recruitment, improve the' +
+          ' accuracy',
+        part: 'The facts and sources supporting the Home Page content and the References section',
+        review:
+          'The findings were checked against the source pages and documents, with page or item ' +
+          'reference given for several of them. We reviewed the findings and suggestions by ' +
+          'opening each source and comparing the figures, dates and wording.'
+      },
+      {
+        tool: 'Gemini',
+        purpose:
+          'For tabulating score matrix and cleaning up data (contradicting logic etc)',
+        part: 'Scoring and Dashboard',
+        review:
+          'Values were checked each row and validated against screening logi.'
+      },
+      {
+        tool: 'Claude Code',
+        purpose:
+          'AI Assistant in developing the interactive web page.',
+        part: 'Web Development',
+        review:
+          'The team is responsible for deciding the overall UI design, including the color ' +
+          'palette and theme. All AI-generated code is reviewed and verified by the assigned ' +
+          'developer before being manually committed and pushed to GitHub. The team also conducts' +
+          ' manual quality assurance (QA) of the entire system, using AI assistants to help ' +
+          'implement necessary fixes and updates.'
+      }
+    ],
 
     // Page wording for About this Project (P7; renamed in P11.2, README D10). Section
     // headings follow the spec's Page 4 list. No section has an intro line
@@ -259,6 +304,10 @@
       contributionsTitle: 'Who did what',
       // README D24, D29: two columns, Member and Contribution (role + contribution).
       columns: { member: 'Member', contribution: 'Contribution' },
+      // README D57: laid out like Who did what.
+      aiColumns: { tool: 'AI tool', use: 'Use' },
+      aiPurpose: 'Purpose',
+      aiReview: 'How the output was reviewed, verified, and revised',
       linkLabel: 'Link' // references show "Link ↗"; full URL on hover and in print (D24)
     },
 

@@ -470,7 +470,7 @@ body { overflow-wrap: break-word; }
 .bar__fill--bad { background: var(--accent); }
 .bar__zero { position: absolute; left: 50%; top: -3px; width: 2px; height: 18px; margin-left: -1px; background: var(--ink); }
 
-/* Growth arrows (D3, D4): shown after a change, fade out after 5 seconds. */
+/* Growth arrows (D3; README D59): shown after a change, stay until the next change. */
 .growth {
   font-size: 13px;
   font-weight: 700;
@@ -834,7 +834,9 @@ body { overflow-wrap: break-word; }
 .contrib th, .contrib td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .contrib thead th { font-size: 13px; color: var(--muted); }
 .contrib tbody th { width: 38%; }
+.contrib--ai tbody th { width: 26%; } /* short tool names (README D57) */
 .contrib__text { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.contrib__label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); } /* README D57 */
 /* Phones: one block per member instead of a sideways-scrolling table. */
 @media (max-width: 599px) {
   .contrib thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
