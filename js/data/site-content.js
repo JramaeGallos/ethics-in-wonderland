@@ -177,7 +177,7 @@
       ]
     },
 
-    video: pending('YouTube link'),
+    video: 'https://www.youtube.com/watch?v=lgbcT1Ov6CA', // README D62 (P10.5)
 
     references: [
       {
