@@ -278,7 +278,7 @@
           'For tabulating score matrix and cleaning up data (contradicting logic etc)',
         part: 'Scoring and Dashboard',
         review:
-          'Values were checked each row and validated against screening logi.'
+          'Values were checked each row and validated against screening logic.'
       },
       {
         tool: 'Claude Code',
